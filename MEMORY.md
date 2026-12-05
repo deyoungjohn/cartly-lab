@@ -85,3 +85,9 @@
 ### 2026-12-05 — AWS Lightsail 4GB Deployment Hardening (`fix/lightsail-dockerfile`)
 - Target VPS: AWS Lightsail 4GB RAM (`ssh lightsail`).
 - Fixed `deploy/Dockerfile` (`public/.gitkeep`, 1536MB build heap cap, automatic `prisma db push` on boot) and added `deploy/lightsail-setup.sh` (adds 2GB swap, installs Docker, clones/pulls `cartly`, generates `.env`, builds/starts Postgres + Next.js, and seeds `/demo`).
+
+- **Lightsail Custom Uncommon Ports (zero collision with existing sites):**
+  - Cartly Web: `34180` (`CARTLY_WEB_PORT`, maps `34180:3000`)
+  - PostgreSQL: Docker-internal only (no host port published)
+  - Merchant FNN: RPC `127.0.0.1:18227`, P2P `18228`
+  - Demo Buyer FNN: RPC `127.0.0.1:18237`, P2P `18238`
