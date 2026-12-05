@@ -55,3 +55,10 @@
 - Ported and built `/app` + `/app/overview`, `/app/payments`, and `/app/payouts` in `cartly` using local OFL `Figtree` & `DM Sans` fonts, Light/Dark `ThemeToggle`, and Cartly's Fiber domain (RUSD/CKB, Digital unlocks, Pending shipments, batch Fiber payouts).
 - Ran headless Playwright visual comparison loop (2 iterations) against `UI/ref/overview.png`, `UI/ref/payments-dashboard.png`, and `UI/ref/payouts.png`; fixed `CardHeading` period-tab wrapping on `/app/payments`, `New payouts` textarea contrast, and empty-chart label backdrops.
 - Verified full quality gate: `prisma validate`, `next build`, `tsc --noEmit`, and 14/14 Vitest tests passed.
+
+### 2026-12-05 — Phase 2B Shipped (`feat/phase2b-products-api`)
+- Added product-name slug utility (`src/lib/slug.ts`) and Zod enforcement in `src/lib/product-rules.ts` guaranteeing every hosted payment link `/pay/[slug]` includes the normalized product name (with short collision suffix only when needed).
+- Added encrypted blob storage adapter (`src/lib/storage.ts`, local disk with path-traversal guard) and default merchant workspace helper (`src/lib/merchant-session.ts`).
+- Built real PostgreSQL + Prisma API routes: `GET/POST /api/products` (mandatory `DIGITAL` AES-256-GCM upload vs. `PHYSICAL` stock + shipping), `PATCH /api/products/[id]`, `GET /api/dashboard/orders`, and `POST /api/orders/[orderId]/fulfill`.
+- Built `/app/products` (`ProductsView` with instant copyable `/pay/[slug]` links) and `/app/products/new` (`NewProductForm` with mandatory Step 1 `DIGITAL` vs. `PHYSICAL` gate + live product-name slug preview), wired into `DashboardSidebar` and `/app/overview`.
+- Verified full quality gate: `prisma validate`, `next build` (12 routes), `tsc --noEmit`, and 21/21 Vitest tests (5 test files) passed.

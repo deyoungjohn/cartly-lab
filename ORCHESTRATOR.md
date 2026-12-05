@@ -37,3 +37,9 @@
 - **Status:** Accepted
 - **Decision:** Next.js 15 (App Router, TypeScript), Tailwind CSS + shadcn/ui, PostgreSQL + Prisma, Web Crypto API + Node `node:crypto`, Cloudflare R2/S3 (with local disk dev fallback), `fiber-forge` for local Fiber devnet, and `esbuild` for `public/embed.js`.
 - **Rationale:** Fastest unified full-stack velocity for a 14-day sprint with strong TypeScript type safety across API, DB, and browser crypto.
+
+## ADR-007: Product Slugs Must Include the Normalized Product Name
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Every product hosted payment link (`/pay/[slug]`) MUST include the lowercase kebab-case product name (e.g. `sea-fintech-ui-kit` or `sea-fintech-ui-kit-<suffix>` on collision). Opaque random-only slugs are rejected by `createProductSchema`.
+- **Rationale:** Improves buyer trust and readability when merchants share links directly on WhatsApp, Instagram, and X.
