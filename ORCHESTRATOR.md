@@ -1,0 +1,39 @@
+# ORCHESTRATOR.md — Architectural Decision Records (ADRs)
+
+---
+
+## ADR-001: Mandatory `DIGITAL` vs. `PHYSICAL` Product Type Gate
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Merchants MUST select `DIGITAL` or `PHYSICAL` as Step 1 when creating a product. There is no "optional digital attachment on any product."
+- **Rationale:** Keeps the merchant mental model clean and directly maps product type to the underlying Fiber rail: `DIGITAL` uses atomic preimage-as-decryption-key (`new_invoice(payment_preimage)` + envelope encryption); `PHYSICAL` uses standard Fiber checkout + shipping collection + inventory tracking + signed `order.paid` webhook.
+
+## ADR-002: Per-Order Envelope Encryption for `DIGITAL` Products
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Encrypt each digital file once at upload with a random 32-byte `FEK` (AES-256-GCM). For each order $i$, generate a unique 32-byte `preimage_i`, wrap `FEK` with `preimage_i`, and create a Fiber invoice with `payment_preimage = preimage_i`.
+- **Rationale:** Allows one product link / embed button to be sold to unlimited buyers while guaranteeing every Fiber invoice has a unique `payment_hash` and `payment_preimage`.
+
+## ADR-003: Dual-Node VPS Topology (No Shared Public LSP)
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Run a dedicated Merchant FNN and a pre-funded Demo Buyer FNN on our VPS on Pudge testnet, exposed only through Cartly's server-side API.
+- **Rationale:** The hackathon provides no shared public LSP. This lets judges test live testnet settlement in 1 click on the hosted storefront while still displaying the raw Fiber invoice QR for external testnet wallets.
+
+## ADR-004: Two-Repository Cloud-Mode Workflow
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Keep all internal docs, handoffs, prompts, memory, and friction logs in private `cartly-lab`, and all production code + CI in public `cartly`. Ship via verified git bundles (`cloud_mode.md`), feature branches, PRs, and passing CI, with only the Orchestrator merging to `main`.
+- **Rationale:** Prevents internal agent clutter from leaking into the public hackathon repo and enforces CI-gated merges.
+
+## ADR-005: Build 2-Line Storefront Embed (`embed.js`) Last
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Build `public/embed.js` in Phase 5 after the Merchant Dashboard, Hosted Payment Links (`/pay/[slug]`), Hosted Checkout, Public Receipts, and Live Demo Store are working end-to-end.
+- **Rationale:** De-risks the 14-day sprint by ensuring core payment and fulfillment flows are 100% solid before adding iframe/postMessage embedding.
+
+## ADR-006: Tech Stack Selection
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Next.js 15 (App Router, TypeScript), Tailwind CSS + shadcn/ui, PostgreSQL + Prisma, Web Crypto API + Node `node:crypto`, Cloudflare R2/S3 (with local disk dev fallback), `fiber-forge` for local Fiber devnet, and `esbuild` for `public/embed.js`.
+- **Rationale:** Fastest unified full-stack velocity for a 14-day sprint with strong TypeScript type safety across API, DB, and browser crypto.

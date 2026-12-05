@@ -1,0 +1,36 @@
+# FRICTION_LOG.md — Bugs, Wrong Assumptions & Fixes
+
+Log every bug, wrong assumption, Fiber RPC quirk, or environment issue here with its root cause and verified fix so future agents never repeat it.
+
+---
+
+## Entry Template
+```markdown
+### F-XXX — <Short Title> (YYYY-MM-DD)
+- **Area:** <Fiber RPC | Crypto | DB | UI | CI | Cloud-Mode | Product>
+- **Symptom / Wrong Assumption:** ...
+- **Root Cause:** ...
+- **Fix / Rule Added:** ...
+```
+
+---
+
+## Logged Friction
+
+### F-001 — Wrong Product Assumption: "Optional Digital Attachment" vs. Mandatory Type Gate (2026-12-04)
+- **Area:** Product / Schema
+- **Symptom / Wrong Assumption:** Initial draft proposed an optional `is_digital` file attachment toggle on any product.
+- **Root Cause:** Misaligned with the core UX and Fiber rail split—digital vs. physical fulfillment uses fundamentally different Fiber mechanisms (preimage-as-decryption-key vs. standard checkout + shipping/inventory).
+- **Fix / Rule Added:** Replaced `is_digital` with a required `ProductType` enum (`DIGITAL` | `PHYSICAL`) chosen as Step 1 before product creation; documented in `blueprint.md`, `ORCHESTRATOR.md` (ADR-001), and `AGENTS.md` (Rule 7).
+
+### F-002 — Attached `deyoungjohn/cartly` Returned HTML Instead of Archive (2026-12-05)
+- **Area:** Cloud-Mode / Git
+- **Symptom / Wrong Assumption:** Inspecting the attached `cartly` file failed `git status` (`Not a directory`) and `file` reported an HTML document.
+- **Root Cause:** `deyoungjohn/cartly` is a brand-new empty GitHub repository with 0 commits (`git ls-remote` returns empty), so GitHub served the repository HTML page instead of a zipball.
+- **Fix / Rule Added:** Treat `deyoungjohn/cartly` as an empty bootstrap target; export Phase 0 as a full `main` bundle (`cartly-phase0-bootstrap.bundle.zip`) per `cloud_mode.md` Step A so `apply-cartly-bundles.sh` bootstraps `origin/main` cleanly.
+
+### F-003 — Attached `deyoungjohn/cartly-lab` Is a Zipball Without `.git` History (2026-12-05)
+- **Area:** Cloud-Mode / Git
+- **Symptom / Wrong Assumption:** `cartly-lab` arrived as a GitHub zipball (`cartly-lab-e9fafec77f54027cbade3d226807636ed3271f72/`) containing only `blueprint.md` and no `.git` metadata.
+- **Root Cause:** GitHub archive downloads strip `.git`; creating a synthetic git root commit in the sandbox would cause `git merge` in WSL to fail with `refusing to merge unrelated histories` against commit `e9fafec7`.
+- **Fix / Rule Added:** Package initial `cartly-lab` workspace files as a plain zip (`cartly-lab-setup.zip`) to extract directly into the user's local `cartly-lab` checkout and commit on top of `e9fafec7`. Once the user's repo has a shared base (or via bundle workflow), use incremental bundles normally.
