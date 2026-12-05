@@ -47,3 +47,11 @@
 - Verified full gate: `prisma validate`, `next build`, `tsc --noEmit`, 14/14 Vitest tests, and `--dry-run` spike passed.
 
 - **Permanent Delivery Rule:** Every `cartly` phase shipment MUST attach the matching `cartly-lab` update (`MEMORY.md`, `FRICTION_LOG.md`, `BUILD_PLAN.md`, `ORCHESTRATOR.md`) in the same turn.
+
+### 2026-12-05 — Phase 2 Dashboard UI Ported & Visually Verified (`feat/phase2-dashboard-ui`)
+- Approved **Light + Dark** paired palette anchored on `#f04e13` (recorded in `DESIGN.md`).
+- Locked Cartly page structure: public (`/`, `/onboarding`, `/how-it-works`, `/docs`, `/demo`) and in-app (`/app`, `/app/overview`, `/app/payments`, `/app/payouts`, `/app/settings`).
+- Unpacked `solverr.zip` into `cartly-lab/reference/solverr/` with all `.git*` metadata stripped.
+- Ported and built `/app` + `/app/overview`, `/app/payments`, and `/app/payouts` in `cartly` using local OFL `Figtree` & `DM Sans` fonts, Light/Dark `ThemeToggle`, and Cartly's Fiber domain (RUSD/CKB, Digital unlocks, Pending shipments, batch Fiber payouts).
+- Ran headless Playwright visual comparison loop (2 iterations) against `UI/ref/overview.png`, `UI/ref/payments-dashboard.png`, and `UI/ref/payouts.png`; fixed `CardHeading` period-tab wrapping on `/app/payments`, `New payouts` textarea contrast, and empty-chart label backdrops.
+- Verified full quality gate: `prisma validate`, `next build`, `tsc --noEmit`, and 14/14 Vitest tests passed.

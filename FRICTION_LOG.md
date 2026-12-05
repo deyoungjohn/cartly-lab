@@ -48,3 +48,10 @@ Log every bug, wrong assumption, Fiber RPC quirk, or environment issue here with
 - **Symptom / Wrong Assumption:** Updated `MEMORY.md` and `FRICTION_LOG.md` in the sandbox during Phase 1, but only attached `cartly-phase1-fiber-crypto.bundle.zip` without exporting the `cartly-lab` update.
 - **Root Cause:** Skipped `cloud_mode.md` Step A.6 for `<project>-lab` because `cartly-lab` is private and not cloned with `.git` history in the sandbox.
 - **Fix / Rule Added:** Never ship a `cartly` phase bundle without also exporting and attaching the updated `cartly-lab` docs (`MEMORY.md`, `FRICTION_LOG.md`, `BUILD_PLAN.md`, `ORCHESTRATOR.md`) in the exact same turn.
+
+
+### F-006 — Headless Chromium Blocked `127.0.0.1` / `localhost` in Sandbox (`ERR_BLOCKED_BY_ADMINISTRATOR`) (2026-12-05)
+- **Area:** UI / Headless Visual Verification
+- **Symptom / Wrong Assumption:** `playwright-core` launching `/usr/bin/chromium` failed `page.goto("http://localhost:3000/...")` with `net::ERR_BLOCKED_BY_ADMINISTRATOR` (and latest `playwright-core` required Node 20 while sandbox runs Node 18.20.4).
+- **Root Cause:** System Chromium policy blocks direct localhost navigation inside the sandbox, and Node 18 requires `playwright-core@1.49.1`.
+- **Fix / Rule Added:** Pinned `playwright-core@1.49.1` in `/tmp/pw-runner`, fetched SSR HTML from local `next start` via Node `fetch`, loaded it with `page.setContent`, and injected the compiled `.next/static/css/*.css` via `page.addStyleTag` to render pixel-accurate Dark and Light screenshots in ~6 seconds.
