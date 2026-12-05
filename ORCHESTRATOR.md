@@ -49,3 +49,9 @@
 - **Status:** Accepted
 - **Decision:** Require `Idempotency-Key` on both `POST /api/checkout/[slug]/orders` (persisted as unique `Order.idempotencyKey`) and `POST /api/demo-wallet/pay` (atomically claimed via `Order.paymentAttemptKey` before calling Fiber `send_payment`). Persist active checkout session state in `localStorage` (`cartly:checkout:v1:${slug}`) and reconcile against `GET /api/orders/[orderId]/status` on mount/reload.
 - **Rationale:** Prevents duplicate Fiber invoices and double payments on network retries, and ensures buyers who close their browser or experience a crash mid-checkout resume cleanly and can still decrypt/download paid digital deliverables or view receipts.
+
+## ADR-009: Drop Phase 5 (`embed.js`) & All External Developer Infrastructure
+- **Date:** 2026-12-05
+- **Status:** Accepted (Supersedes ADR-005)
+- **Decision:** Do NOT build `public/embed.js`, SDKs, or external developer integration tooling. Keep Cartly 100% focused as a standalone, user-facing merchant & buyer commerce product (Merchant Dashboard + Instant Hosted Payment Links `/pay/[slug]` + Storefront `/demo` + Verifiable Receipts `/receipt/[orderId]`).
+- **Rationale:** The hackathon explicitly disqualifies infrastructure-focused projects. Keeping Cartly purely user-facing eliminates any eligibility risk and focuses our remaining sprint budget on UX polish, the public landing/onboarding/how-it-works pages, live Pudge testnet deployment, user validation, and the demo video.

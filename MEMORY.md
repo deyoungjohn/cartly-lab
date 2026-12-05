@@ -77,3 +77,7 @@
 - Wired live PostgreSQL data into `/app`, `/app/overview`, and `/app/payments` (`src/lib/dashboard/server-data.ts`) and added shared `OrdersTable` with inline **Mark shipped** action and receipt links.
 - Added VPS production deployment kit (`deploy/docker-compose.vps.yml`, `deploy/Dockerfile`, `deploy/README.md` dual-node Pudge testnet runbook).
 - Verified full quality gate: `prisma validate`, `next build` (24 routes), `tsc --noEmit`, and 28/28 Vitest tests (8 test files) passed.
+
+### 2026-12-05 — Scope Cut: Dropped Phase 5 (`embed.js`) to Stay 100% User-Facing (ADR-009)
+- Decided NOT to build `embed.js`, SDKs, or external developer integrations so Cartly stays strictly compliant with the hackathon's no-infrastructure rule.
+- Next focus: Public user-facing pages (`/`, `/onboarding`, `/how-it-works`), live Pudge testnet dual-node verification, merchant validation, and CKBoost submission (before Dec 18, 23:59 UTC).
