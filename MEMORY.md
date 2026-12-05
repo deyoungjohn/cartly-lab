@@ -70,3 +70,10 @@
 - Added unique `idempotencyKey` and `paymentAttemptKey` columns to `Order` in `prisma/schema.prisma`, enforcing `Idempotency-Key` headers on `POST /api/checkout/[slug]/orders` and atomic `paymentAttemptKey` locking on `POST /api/demo-wallet/pay` to prevent duplicate invoices and double payments on retries.
 - Added `GET /api/orders/[orderId]/status`, `GET /api/orders/[orderId]/blob`, HMAC-SHA256 webhook signer/dispatcher (`src/lib/webhooks.ts`), and Public Verifiable Receipt page (`/receipt/[orderId]`).
 - Verified full quality gate: `prisma validate`, `next build` (18 routes), `tsc --noEmit`, and 26/26 Vitest tests (7 test files) passed.
+
+### 2026-12-05 — Phase 4 Shipped (`feat/phase4-demo-settings-deploy`)
+- Built Live Demo Store (`/demo`, `src/components/demo/demo-store-view.tsx`) showcasing 1 real AES-256-GCM encrypted `DIGITAL` product (`sea-fintech-ui-kit`, 2.00 RUSD) and 1 `PHYSICAL` product (`heavyweight-studio-tee`, 15.00 RUSD), plus idempotent `prisma/seed.ts` (`npm run db:seed`) and 1-click `POST /api/demo/seed`.
+- Built `/app/settings` (`SettingsView`) with live Fiber dual-node health probe (`GET /api/fiber/health`), merchant profile & webhook URL config (`GET/PATCH /api/settings`), HMAC secret reveal/rotation, `POST /api/settings/test-webhook`, and delivery log.
+- Wired live PostgreSQL data into `/app`, `/app/overview`, and `/app/payments` (`src/lib/dashboard/server-data.ts`) and added shared `OrdersTable` with inline **Mark shipped** action and receipt links.
+- Added VPS production deployment kit (`deploy/docker-compose.vps.yml`, `deploy/Dockerfile`, `deploy/README.md` dual-node Pudge testnet runbook).
+- Verified full quality gate: `prisma validate`, `next build` (24 routes), `tsc --noEmit`, and 28/28 Vitest tests (8 test files) passed.
