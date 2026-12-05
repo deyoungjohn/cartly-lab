@@ -34,3 +34,17 @@ Log every bug, wrong assumption, Fiber RPC quirk, or environment issue here with
 - **Symptom / Wrong Assumption:** `cartly-lab` arrived as a GitHub zipball (`cartly-lab-e9fafec77f54027cbade3d226807636ed3271f72/`) containing only `blueprint.md` and no `.git` metadata.
 - **Root Cause:** GitHub archive downloads strip `.git`; creating a synthetic git root commit in the sandbox would cause `git merge` in WSL to fail with `refusing to merge unrelated histories` against commit `e9fafec7`.
 - **Fix / Rule Added:** Package initial `cartly-lab` workspace files as a plain zip (`cartly-lab-setup.zip`) to extract directly into the user's local `cartly-lab` checkout and commit on top of `e9fafec7`. Once the user's repo has a shared base (or via bundle workflow), use incremental bundles normally.
+
+
+### F-004 — Node 18 Missing `globalThis.crypto` in Vitest / `tsx` (2026-12-05)
+- **Area:** Crypto / CI / Test Environment
+- **Symptom / Wrong Assumption:** `browser.ts` (`globalThis.crypto.subtle`) threw `TypeError: Cannot read properties of undefined (reading 'subtle')` under Node 18.20.4 in Vitest.
+- **Root Cause:** Node 18 exposes Web Crypto via `node:crypto`'s `webcrypto` rather than auto-populating `globalThis.crypto` (which became default in Node 19+). Importing `node:crypto` inside `browser.ts` would break Next.js client bundling.
+- **Fix / Rule Added:** Kept `src/lib/crypto/browser.ts` 100% pure Web Crypto and added `src/test/setup-webcrypto.ts` (wired via `vitest.config.ts`) plus a 2-line `webcrypto` guard in `scripts/spike-fiber-crypto.ts`.
+
+
+### F-005 — Forgot to Ship Updated `cartly-lab` Docs Alongside Phase 1 Code Bundle (2026-12-05)
+- **Area:** Cloud-Mode / Discipline
+- **Symptom / Wrong Assumption:** Updated `MEMORY.md` and `FRICTION_LOG.md` in the sandbox during Phase 1, but only attached `cartly-phase1-fiber-crypto.bundle.zip` without exporting the `cartly-lab` update.
+- **Root Cause:** Skipped `cloud_mode.md` Step A.6 for `<project>-lab` because `cartly-lab` is private and not cloned with `.git` history in the sandbox.
+- **Fix / Rule Added:** Never ship a `cartly` phase bundle without also exporting and attaching the updated `cartly-lab` docs (`MEMORY.md`, `FRICTION_LOG.md`, `BUILD_PLAN.md`, `ORCHESTRATOR.md`) in the exact same turn.
