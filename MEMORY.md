@@ -128,3 +128,7 @@
 - Added `scripts/test-live-endpoints.sh` to run a full live E2E test of all auth, wallet-gate, product, checkout, idempotency, fulfillment, and Resend email endpoints against `https://cartly.incepture.dev`.
 - Note: External navbar file was not attached in the user's message; ready to wire as soon as uploaded.
 - Built the **Openrail Liquid Glass Navbar** (`src/components/marketing/external-nav.tsx` + exact `.glass` tokens and `overflow-x: clip` in `src/app/globals.css`), mounted strictly on external pages (`/` and `/demo`) and never on internal (`/app/*`) or dynamically generated (`/pay/[slug]`, `/receipt/[orderId]`) pages.
+
+### 2026-12-05 — Graceful FNN Offline Fallback for Checkout, Demo Pay & Settlement (`fix/fnn-offline-fallback`)
+- Caught via live E2E suite on `https://cartly.incepture.dev` (steps 1–8 passed; step 9 hit `ECONNREFUSED` when `MERCHANT_FNN_RPC_URL` was set in `.env` while FNN daemons were not running yet).
+- Added clean `try/catch` fallback to `POST /api/checkout/[slug]/orders`, `POST /api/demo-wallet/pay`, and `GET /api/orders/[orderId]/status` so checkout, AES-256-GCM unlock, receipts, and Resend emails work seamlessly both when FNN daemons are offline (simulated testnet fallback) and automatically switch to real Fiber RPC the instant `fnn` is live on ports `18227`/`18237`.
