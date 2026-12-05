@@ -91,3 +91,11 @@
   - PostgreSQL: Docker-internal only (no host port published)
   - Merchant FNN: RPC `127.0.0.1:18227`, P2P `18228`
   - Demo Buyer FNN: RPC `127.0.0.1:18237`, P2P `18238`
+
+### 2026-12-05 — Landing Page & Hero + Production Domain & Alpine Prisma Fix (`feat/landing-page-hero`)
+- Built Cartly's public landing page & hero (`/`, `src/components/marketing/landing-page.tsx`, `src/app/page.tsx`) ported faithfully from `UI/ref/hero.jpg` and `UI/ref/landing-page.webp` onto Cartly's approved `#f04e13` Light + Dark tokens.
+- Includes announcement ribbon, floating pill navbar with theme toggle, 2-column hero with 3-card bento revenue/orders/rail-split bar chart widget, `<1s | 0% | 100%` metrics, Nervos/Fiber ecosystem pills, interactive 6-tab Merchant Suite showcase, alternating Atomic Digital Delivery & Crash-Safe Commerce rows, `#f04e13` callout banner, 5-item FAQ accordion, and footer.
+- Visually verified Light & Dark renders headlessly via Playwright (caught and fixed zero-height hero bar chart in v4 verification).
+- Fixed Lightsail container boot failure (`curl: (7) Failed to connect to 127.0.0.1 port 34180`): added `apk add --no-cache openssl` to `deploy/Dockerfile` (required by Prisma 5 on `node:20-alpine` so `prisma db push` runs cleanly on startup).
+- Configured production domain **`https://cartly.incepture.dev`** (DNS A record → `18.169.164.10`): updated `deploy/lightsail-setup.sh` default `PUBLIC_URL` + fail-fast container log output, and added `deploy/nginx-cartly.incepture.dev.conf` reverse-proxying `cartly.incepture.dev` → `127.0.0.1:34180` (`client_max_body_size 110M`).
+- Verified full quality gate: `prisma validate`, `next build` (24 routes), `tsc --noEmit`, and 28/28 Vitest tests (8 test files) passed.
