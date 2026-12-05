@@ -112,3 +112,10 @@
 ### 2026-12-05 — FAQ Accordion Component + Non-Interactive Prisma Push Fix (`feat/faq-accordion-prisma-fix`)
 - Wired uploaded `faq-accordion.tsx` into `src/components/marketing/faq-accordion.tsx` and `src/components/marketing/landing-page.tsx` (`#faq`) with `defaultOpenIndex={null}` (all FAQ items closed by default on page load) and Cartly's Light + Dark tokens.
 - Fixed Lightsail boot crash when adding `@unique` columns in production: updated `deploy/Dockerfile` `CMD` to `npx prisma db push --skip-generate --accept-data-loss && npm run start`.
+
+### 2026-12-05 — Email Sign-Up/Sign-In, Payout Wallet Gate & Platform Resend Email Engine (`feat/email-auth-resend-wallet-gate`)
+- Added zero-dependency `scrypt` password hashing (`src/lib/auth/password.ts`) + `POST /api/auth/signup` and `POST /api/auth/login` so merchants can sign up and sign in with email & password in addition to direct wallet login.
+- Upgraded `POST /api/auth/wallet` and `PATCH /api/settings` so email-authenticated merchants can bind their payout wallet (EVM `0x...`, CKB `ckt1...`/`ckb1...`, or Fiber pubkey) to their existing account.
+- Enforced **Payout Wallet Gate** before first product creation both server-side (`POST /api/products` returns `400 WALLET_REQUIRED`) and UI-side (`PayoutWalletGate` on `/app/products/new` + amber prompt banner in `DashboardShell`).
+- Added platform-wide Resend transactional email engine (`src/lib/email.ts`, single `RESEND_API_KEY` + `EMAIL_FROM` shared across all merchants, graceful `PREVIEW` fallback) + `EmailLog` model in `prisma/schema.prisma`, wired into welcome signup, `order.paid` (buyer receipt + merchant sale alert), `order.shipped` (buyer tracking update), and displayed in `/app/settings`.
+- Verified full quality gate: `prisma validate`, `next build` (29 routes), `tsc --noEmit`, and 32/32 Vitest tests (10 test files) passed.
