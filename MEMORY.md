@@ -127,3 +127,4 @@
 - Enforced **Full Name + Email** on DIGITAL checkout (`POST /api/checkout/[slug]/orders` + `HostedCheckout`) and **Full Name + Email + client- & server-validated Shipping Address** on PHYSICAL checkout with field-level inline errors.
 - Added `scripts/test-live-endpoints.sh` to run a full live E2E test of all auth, wallet-gate, product, checkout, idempotency, fulfillment, and Resend email endpoints against `https://cartly.incepture.dev`.
 - Note: External navbar file was not attached in the user's message; ready to wire as soon as uploaded.
+- Built the **Openrail Liquid Glass Navbar** (`src/components/marketing/external-nav.tsx` + exact `.glass` tokens and `overflow-x: clip` in `src/app/globals.css`), mounted strictly on external pages (`/` and `/demo`) and never on internal (`/app/*`) or dynamically generated (`/pay/[slug]`, `/receipt/[orderId]`) pages.
