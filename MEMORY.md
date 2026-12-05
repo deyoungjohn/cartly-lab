@@ -99,3 +99,12 @@
 - Fixed Lightsail container boot failure (`curl: (7) Failed to connect to 127.0.0.1 port 34180`): added `apk add --no-cache openssl` to `deploy/Dockerfile` (required by Prisma 5 on `node:20-alpine` so `prisma db push` runs cleanly on startup).
 - Configured production domain **`https://cartly.incepture.dev`** (DNS A record → `18.169.164.10`): updated `deploy/lightsail-setup.sh` default `PUBLIC_URL` + fail-fast container log output, and added `deploy/nginx-cartly.incepture.dev.conf` reverse-proxying `cartly.incepture.dev` → `127.0.0.1:34180` (`client_max_body_size 110M`).
 - Verified full quality gate: `prisma validate`, `next build` (24 routes), `tsc --noEmit`, and 28/28 Vitest tests (8 test files) passed.
+
+### 2026-12-05 — Wallet-Authenticated Merchant Workspaces, Favicon & Deploy CLI (`feat/wallet-merchant-favicon-cli`)
+- Added `walletAddress String? @unique` to `Merchant` in `prisma/schema.prisma` and upgraded `src/lib/merchant-session.ts` with HMAC-SHA256 signed HttpOnly session cookies (`cartly_merchant_session`), isolated wallet-bound merchant workspaces, and `getDemoMerchant()` scoping for `/demo` seeding.
+- Built `GET /api/auth/session` and `POST/DELETE /api/auth/wallet` supporting EVM (`0x...` via MetaMask/injected `window.ethereum` + `personal_sign`), CKB (`ckt1...`/`ckb1...`), and Fiber compressed pubkeys.
+- Built `WalletConnectModal` (`src/components/dashboard/wallet-connect-modal.tsx`) and upgraded `DashboardShell` (`src/components/dashboard/sidebar.tsx` + `src/app/app/layout.tsx`) to display the real connected store name & wallet address, show a Demo Workspace banner with a 1-click **Connect Wallet** CTA when viewing Nusantara Studio, and switch cleanly between personal wallet stores and demo mode.
+- Added Cartly's `#f04e13` shopping cart logo as the site favicon (`src/app/icon.svg`).
+- Upgraded `deploy/lightsail-setup.sh` into a full CLI accepting `--install`, `--update`, `--restart`, `--status`, `--logs [N|-f]`, `--seed`, `--down`, and `--help`.
+- Confirmed `https://cartly.incepture.dev` live over HTTPS via Caddy reverse proxy (`127.0.0.1:34180`).
+- Verified full quality gate: `bash -n deploy/lightsail-setup.sh`, `prisma validate`, `next build` (27 routes), `tsc --noEmit`, and 31/31 Vitest tests (9 test files) passed.
