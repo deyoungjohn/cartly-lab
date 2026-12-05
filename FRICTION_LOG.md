@@ -55,3 +55,10 @@ Log every bug, wrong assumption, Fiber RPC quirk, or environment issue here with
 - **Symptom / Wrong Assumption:** `playwright-core` launching `/usr/bin/chromium` failed `page.goto("http://localhost:3000/...")` with `net::ERR_BLOCKED_BY_ADMINISTRATOR` (and latest `playwright-core` required Node 20 while sandbox runs Node 18.20.4).
 - **Root Cause:** System Chromium policy blocks direct localhost navigation inside the sandbox, and Node 18 requires `playwright-core@1.49.1`.
 - **Fix / Rule Added:** Pinned `playwright-core@1.49.1` in `/tmp/pw-runner`, fetched SSR HTML from local `next start` via Node `fetch`, loaded it with `page.setContent`, and injected the compiled `.next/static/css/*.css` via `page.addStyleTag` to render pixel-accurate Dark and Light screenshots in ~6 seconds.
+
+
+### F-007 — `deploy/Dockerfile` Copied Non-Existent `public/` Directory (2026-12-05)
+- **Area:** Deployment / Docker
+- **Symptom / Wrong Assumption:** `deploy/Dockerfile` included `COPY --from=builder /app/public ./public`, which fails `docker build` when no `public/` directory exists in git.
+- **Root Cause:** Phase 5 (`public/embed.js`) was dropped per ADR-009, leaving `public/` absent.
+- **Fix / Rule Added:** Added `public/.gitkeep`, set `NODE_OPTIONS="--max-old-space-size=1536"` for 4GB Lightsail RAM safety, ran `npx prisma db push --skip-generate` in container entrypoint, and added `deploy/lightsail-setup.sh`.
