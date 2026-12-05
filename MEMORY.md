@@ -108,3 +108,7 @@
 - Upgraded `deploy/lightsail-setup.sh` into a full CLI accepting `--install`, `--update`, `--restart`, `--status`, `--logs [N|-f]`, `--seed`, `--down`, and `--help`.
 - Confirmed `https://cartly.incepture.dev` live over HTTPS via Caddy reverse proxy (`127.0.0.1:34180`).
 - Verified full quality gate: `bash -n deploy/lightsail-setup.sh`, `prisma validate`, `next build` (27 routes), `tsc --noEmit`, and 31/31 Vitest tests (9 test files) passed.
+
+### 2026-12-05 — FAQ Accordion Component + Non-Interactive Prisma Push Fix (`feat/faq-accordion-prisma-fix`)
+- Wired uploaded `faq-accordion.tsx` into `src/components/marketing/faq-accordion.tsx` and `src/components/marketing/landing-page.tsx` (`#faq`) with `defaultOpenIndex={null}` (all FAQ items closed by default on page load) and Cartly's Light + Dark tokens.
+- Fixed Lightsail boot crash when adding `@unique` columns in production: updated `deploy/Dockerfile` `CMD` to `npx prisma db push --skip-generate --accept-data-loss && npm run start`.
