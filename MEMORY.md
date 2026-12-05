@@ -119,3 +119,11 @@
 - Enforced **Payout Wallet Gate** before first product creation both server-side (`POST /api/products` returns `400 WALLET_REQUIRED`) and UI-side (`PayoutWalletGate` on `/app/products/new` + amber prompt banner in `DashboardShell`).
 - Added platform-wide Resend transactional email engine (`src/lib/email.ts`, single `RESEND_API_KEY` + `EMAIL_FROM` shared across all merchants, graceful `PREVIEW` fallback) + `EmailLog` model in `prisma/schema.prisma`, wired into welcome signup, `order.paid` (buyer receipt + merchant sale alert), `order.shipped` (buyer tracking update), and displayed in `/app/settings`.
 - Verified full quality gate: `prisma validate`, `next build` (29 routes), `tsc --noEmit`, and 32/32 Vitest tests (10 test files) passed.
+
+### 2026-12-05 — Merchant Sale Email Opt-Out, Strict Buyer Checkout Validation, Web3 Email Edge Cases & Live E2E Script (`feat/email-prefs-checkout-validation`)
+- Added `Merchant.notifyOnSale` (`@default(true)`) and `Merchant.welcomeEmailSentAt` (`DateTime?`) in `prisma/schema.prisma`.
+- Merchants can now toggle **"Email me on every sale"** ON/OFF and optionally add/edit a **Notification email** in `/app/settings`; buyers can never opt out of payment receipts or shipping updates.
+- Handled Web3-first merchant edge cases cleanly without enforcing email: wallet-only signups send no welcome email; if an existing wallet merchant adds a real email later in Settings, they receive a concise `email_confirmed` confirmation instead of a "Welcome new user!" email; email signups record `welcomeEmailSentAt` so Welcome is never sent twice.
+- Enforced **Full Name + Email** on DIGITAL checkout (`POST /api/checkout/[slug]/orders` + `HostedCheckout`) and **Full Name + Email + client- & server-validated Shipping Address** on PHYSICAL checkout with field-level inline errors.
+- Added `scripts/test-live-endpoints.sh` to run a full live E2E test of all auth, wallet-gate, product, checkout, idempotency, fulfillment, and Resend email endpoints against `https://cartly.incepture.dev`.
+- Note: External navbar file was not attached in the user's message; ready to wire as soon as uploaded.
