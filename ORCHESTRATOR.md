@@ -43,3 +43,9 @@
 - **Status:** Accepted
 - **Decision:** Every product hosted payment link (`/pay/[slug]`) MUST include the lowercase kebab-case product name (e.g. `sea-fintech-ui-kit` or `sea-fintech-ui-kit-<suffix>` on collision). Opaque random-only slugs are rejected by `createProductSchema`.
 - **Rationale:** Improves buyer trust and readability when merchants share links directly on WhatsApp, Instagram, and X.
+
+## ADR-008: Idempotent Payment Endpoints & Local+Server Crash-Recoverable Checkout
+- **Date:** 2026-12-05
+- **Status:** Accepted
+- **Decision:** Require `Idempotency-Key` on both `POST /api/checkout/[slug]/orders` (persisted as unique `Order.idempotencyKey`) and `POST /api/demo-wallet/pay` (atomically claimed via `Order.paymentAttemptKey` before calling Fiber `send_payment`). Persist active checkout session state in `localStorage` (`cartly:checkout:v1:${slug}`) and reconcile against `GET /api/orders/[orderId]/status` on mount/reload.
+- **Rationale:** Prevents duplicate Fiber invoices and double payments on network retries, and ensures buyers who close their browser or experience a crash mid-checkout resume cleanly and can still decrypt/download paid digital deliverables or view receipts.

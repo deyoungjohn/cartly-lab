@@ -62,3 +62,11 @@
 - Built real PostgreSQL + Prisma API routes: `GET/POST /api/products` (mandatory `DIGITAL` AES-256-GCM upload vs. `PHYSICAL` stock + shipping), `PATCH /api/products/[id]`, `GET /api/dashboard/orders`, and `POST /api/orders/[orderId]/fulfill`.
 - Built `/app/products` (`ProductsView` with instant copyable `/pay/[slug]` links) and `/app/products/new` (`NewProductForm` with mandatory Step 1 `DIGITAL` vs. `PHYSICAL` gate + live product-name slug preview), wired into `DashboardSidebar` and `/app/overview`.
 - Verified full quality gate: `prisma validate`, `next build` (12 routes), `tsc --noEmit`, and 21/21 Vitest tests (5 test files) passed.
+
+### 2026-12-05 — Phase 3 Shipped (`feat/phase3-hosted-checkout`)
+- Ported Solverr's hosted checkout layout (`BandLayout` + `StatusTrack` + `PayHero` + `StackedResult`) into `/pay/[slug]` (`src/components/checkout/hosted-checkout.tsx` & `status-track.tsx`) adapted strictly for single-chain Nervos Fiber Network (`RUSD` and `CKB` only) on Cartly's `#f04e13` Light + Dark tokens.
+- Implemented smooth 4-step Fiber status transitions (`Waiting/Sent` → `Detected` → `Unlocking/Settling` → `Paid`) plus live in-browser AES-256-GCM file decryption + SHA-256 integrity verification for `DIGITAL` products and shipping capture + stock decrement for `PHYSICAL` products.
+- Made checkout crash- & tab-close-recoverable via `localStorage` session persistence (`cartly:checkout:v1:${slug}`) reconciled against authoritative server/Fiber state (`reconcileCheckoutStage` in `src/lib/checkout/state.ts`).
+- Added unique `idempotencyKey` and `paymentAttemptKey` columns to `Order` in `prisma/schema.prisma`, enforcing `Idempotency-Key` headers on `POST /api/checkout/[slug]/orders` and atomic `paymentAttemptKey` locking on `POST /api/demo-wallet/pay` to prevent duplicate invoices and double payments on retries.
+- Added `GET /api/orders/[orderId]/status`, `GET /api/orders/[orderId]/blob`, HMAC-SHA256 webhook signer/dispatcher (`src/lib/webhooks.ts`), and Public Verifiable Receipt page (`/receipt/[orderId]`).
+- Verified full quality gate: `prisma validate`, `next build` (18 routes), `tsc --noEmit`, and 26/26 Vitest tests (7 test files) passed.
