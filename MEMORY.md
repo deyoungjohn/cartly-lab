@@ -141,3 +141,8 @@
 ### 2026-12-06 — Fix FNN v0.10.1 Private-Interface RPC Guard & Docker Tag (`fix/fnn-private-ip-and-tag`)
 - Fixed Docker Hub image tag default (`nervos/fiber:0.10.1` without `v` prefix).
 - Fixed `fnn` v0.10.1 startup error (`Cannot listen on a public address without a biscuit public key`) by creating a dedicated private Docker subnet (`cartly-fnn-net`, `172.28.0.0/24`), assigning static RFC1918 private IPs (`172.28.0.11` Merchant, `172.28.0.12` Buyer), binding `rpc.listening_addr` to those private IPs, and attaching `cartly-web` (Compose service `web`) to `cartly-fnn-net`.
+
+### 2026-12-06 — Live Dual Pudge Testnet Channel Ready + Resend Compose Env Fix (`fix/compose-resend-and-e2e-poll`)
+- Confirmed BOTH live Nervos Fiber v0.10.1 nodes (`cartly-fnn-merchant`, `cartly-fnn-buyer`) online on Lightsail with a live `ChannelReady` Pudge testnet CKB channel (`0xca8677b18383...`) and `/api/fiber/health` returning `online: true, channelCount: 1` for both nodes.
+- Passed `RESEND_API_KEY` and `EMAIL_FROM` into `web.environment` in `deploy/docker-compose.vps.yml` so live Resend emails send instead of staying in `PREVIEW` mode.
+- Updated `scripts/test-live-endpoints.sh` to use CKB and poll up to 6s for real asynchronous Fiber HTLC settlement.
