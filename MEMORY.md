@@ -146,3 +146,7 @@
 - Confirmed BOTH live Nervos Fiber v0.10.1 nodes (`cartly-fnn-merchant`, `cartly-fnn-buyer`) online on Lightsail with a live `ChannelReady` Pudge testnet CKB channel (`0xca8677b18383...`) and `/api/fiber/health` returning `online: true, channelCount: 1` for both nodes.
 - Passed `RESEND_API_KEY` and `EMAIL_FROM` into `web.environment` in `deploy/docker-compose.vps.yml` so live Resend emails send instead of staying in `PREVIEW` mode.
 - Updated `scripts/test-live-endpoints.sh` to use CKB and poll up to 6s for real asynchronous Fiber HTLC settlement.
+
+### 2026-12-06 — Fix Live Fiber v0.10.1 `custom_records` Hex Keys (`fix/fiber-custom-records-hex`)
+- Confirmed live Resend email delivery on `https://cartly.incepture.dev` (`[SENT] welcome`, Resend ID `01a24ccb-5a6b-732d-9a5b-55baa44921b7`).
+- Fixed live `fnn` v0.10.1 `send_payment` rejection: changed `CARTLY_CUSTOM_RECORD_KEYS` from decimal strings (`"1001"`, `"1002"`, `"1003"`) to `0x`-prefixed hex strings (`"0x3e9"`, `"0x3ea"`, `"0x3eb"`) per `fnn` JSON-RPC `U32` key format, and surfaced `FiberRpcError` directly as HTTP 502 in `POST /api/demo-wallet/pay` instead of silently swallowing RPC errors.
