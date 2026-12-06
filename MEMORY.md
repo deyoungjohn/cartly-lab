@@ -137,3 +137,7 @@
 ### 2026-12-06 — Live Dual Pudge Testnet FNN Deployment Script (`feat/lightsail-fnn-setup`)
 - Added `deploy/lightsail-fnn-setup.sh` using official `nervos/fiber:v0.10.1` Docker images + `config/testnet/config.yml`.
 - Provisions `cartly-fnn-merchant` (`127.0.0.1:18227` RPC / `18228` P2P) and `cartly-fnn-buyer` (`127.0.0.1:18237` RPC / `18238` P2P) attached directly to `cartly-web`'s Docker network, updates `~/cartly/.env` to `http://cartly-fnn-merchant:8227` and `http://cartly-fnn-buyer:8227`, derives and prints both Pudge testnet `ckt1...` addresses via built-in Bech32m encoding (no `ckb-cli` required), and supports `--init`, `--addresses`, `--open-channel [CKB]`, `--status`, `--logs`, `--restart`, and `--down`.
+
+### 2026-12-06 — Fix FNN v0.10.1 Private-Interface RPC Guard & Docker Tag (`fix/fnn-private-ip-and-tag`)
+- Fixed Docker Hub image tag default (`nervos/fiber:0.10.1` without `v` prefix).
+- Fixed `fnn` v0.10.1 startup error (`Cannot listen on a public address without a biscuit public key`) by creating a dedicated private Docker subnet (`cartly-fnn-net`, `172.28.0.0/24`), assigning static RFC1918 private IPs (`172.28.0.11` Merchant, `172.28.0.12` Buyer), binding `rpc.listening_addr` to those private IPs, and attaching `cartly-web` (Compose service `web`) to `cartly-fnn-net`.
