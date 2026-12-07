@@ -55,3 +55,7 @@
 - **Status:** Accepted (Supersedes ADR-005)
 - **Decision:** Do NOT build `public/embed.js`, SDKs, or external developer integration tooling. Keep Cartly 100% focused as a standalone, user-facing merchant & buyer commerce product (Merchant Dashboard + Instant Hosted Payment Links `/pay/[slug]` + Storefront `/demo` + Verifiable Receipts `/receipt/[orderId]`).
 - **Rationale:** The hackathon explicitly disqualifies infrastructure-focused projects. Keeping Cartly purely user-facing eliminates any eligibility risk and focuses our remaining sprint budget on UX polish, the public landing/onboarding/how-it-works pages, live Pudge testnet deployment, user validation, and the demo video.
+
+### ADR-010 — FloatingLabelInput & MorphSelect as CI-Enforced UI Invariants (2026-12-07)
+- **Decision:** Lock `FloatingLabelInput` (SpectrumUI) for all text/email/password/number/search inputs and `MorphSelect` (BeUI-inspired) for all select dropdowns across Cartly, enforced automatically in Vitest CI (`src/lib/__tests__/ui-invariants.test.ts`).
+- **Rationale:** Guarantees cohesive startup-grade form polish across every page without drift as new features are added.

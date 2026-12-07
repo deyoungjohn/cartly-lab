@@ -159,3 +159,9 @@
 ### 2026-12-07 — Switched Live Demo Store to CKB for Live Pudge Fiber Settlement (`feat/demo-ckb-live-default`)
 - Switched `DEMO_DIGITAL_SPEC` (`10.00 CKB`) and `DEMO_PHYSICAL_SPEC` (`25.00 CKB`) in `src/lib/demo-seed.ts` (syncing existing DB rows on `--seed`) and defaulted `NewProductForm` to `CKB` so `/demo` settles real off-chain Fiber HTLC payments over our `ChannelReady` Pudge CKB channel.
 - Logged `F-008` in `FRICTION_LOG.md` documenting Stable++'s stalled Pudge testnet RUSD faucet/swap/aggregator.
+
+### 2026-12-07 — Receipt Polish, Checkout Card Contrast, MorphSelect & FloatingLabelInput Invariant (`feat/receipt-polish-morph-select-floating-inputs`)
+- Abbreviated Fiber Payment Hash & SHA-256 Commitment on `/receipt/[orderId]` with click-to-copy `CopyableHash` and centered the two bottom action buttons.
+- Upgraded `HostedCheckout` two-tone Merchant+Product card to high-contrast `#ffffff` (left) + `#181615` (right) against the `#f04e13` band.
+- Added BeUI-inspired `MorphSelect` (`src/components/ui/morph-select.tsx`) and wired it across all select menus.
+- Added `Label`, `Input`, and `FloatingLabelInput` from uploaded `ui.zip` + `spectrumui.zip`, wired across every input on the site, documented as locked invariants in `DESIGN.md` & `ORCHESTRATOR.md` (ADR-010), and enforced via `src/lib/__tests__/ui-invariants.test.ts` (36/36 tests passing).

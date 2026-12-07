@@ -77,3 +77,11 @@ Cartly supports **both Light Mode and Dark Mode** with WCAG AA contrast across e
 
 - **Atmosphere:** Warm-neutral dual-mode fintech checkout SaaS anchored on Signal Vermilion (`#f04e13`), paired with Mineral/Luminous Teal (`#0f766e` / `#2dd4bf`) for Fiber cryptographic proof moments.
 - **Reference Implementation:** Ported from `reference/solverr` layout structure and verified visually against `UI/ref/overview.png`, `UI/ref/payments-dashboard.png`, and `UI/ref/payouts.png`.
+
+---
+
+## Locked Component Invariants (2026-12-07)
+- **Floating Label Inputs (Mandatory Invariant):** Every text, email, password, number, and search input across Cartly MUST use `FloatingLabelInput` (`src/components/spectrumui/floating-label-input.tsx` backed by `src/components/ui/input.tsx` and `src/components/ui/label.tsx`). Raw text `<input>` elements are forbidden and fail CI via `src/lib/__tests__/ui-invariants.test.ts`.
+- **Morph Select (Mandatory Invariant):** Every select dropdown across Cartly MUST use `MorphSelect` (`src/components/ui/morph-select.tsx`, BeUI-inspired spring-morphing trigger-to-panel select). Raw `<select>` elements are forbidden and fail CI.
+- **Receipt Hashes & Actions:** Long cryptographic hashes on `/receipt/[orderId]` MUST be abbreviated and click-to-copy (`CopyableHash`), and bottom receipt action buttons MUST be center-aligned.
+- **Checkout Hero Card Contrast:** The two-tone Merchant/Product + Amount Due card over the `#f04e13` accent band MUST maintain crisp separation using an elevated `#ffffff` left surface (`#1c1917` text) paired with a `#181615` right surface (`#faf8f5` text).
