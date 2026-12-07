@@ -150,3 +150,8 @@
 ### 2026-12-06 — Fix Live Fiber v0.10.1 `custom_records` Hex Keys (`fix/fiber-custom-records-hex`)
 - Confirmed live Resend email delivery on `https://cartly.incepture.dev` (`[SENT] welcome`, Resend ID `01a24ccb-5a6b-732d-9a5b-55baa44921b7`).
 - Fixed live `fnn` v0.10.1 `send_payment` rejection: changed `CARTLY_CUSTOM_RECORD_KEYS` from decimal strings (`"1001"`, `"1002"`, `"1003"`) to `0x`-prefixed hex strings (`"0x3e9"`, `"0x3ea"`, `"0x3eb"`) per `fnn` JSON-RPC `U32` key format, and surfaced `FiberRpcError` directly as HTTP 502 in `POST /api/demo-wallet/pay` instead of silently swallowing RPC errors.
+
+### 2026-12-07 — Stealth README Scrub + CI Keyword Guard + Dec 17 Reminder (`chore/stealth-readme-guard`)
+- Scrubbed public `cartly/README.md` and `cartly/deploy/README.md` to minimal stealth versions removing all hackathon, judge, CKBoost, blueprint, and architecture-exposing keywords.
+- Added `src/lib/__tests__/stealth-guard.test.ts` (runs in `npm test` & GitHub Actions CI) that fails if any `.md` file in `cartly` contains forbidden keywords (`hackathon`, `ckboost`, `show me the use case`, `prize`, `judge(s)`, `rubric`, `submission`, `blueprint`, `build plan`, `dec 18`, `bri/mdi venture`, `shared public lsp`, `commendation`).
+- Created Google Tasks reminder for **Thursday, Dec 17, 2026 (09:00)** — 1 day before the Dec 18 23:59 UTC deadline — to remove `stealth-guard.test.ts`, restore all hackathon keywords, and write the final human-reviewed submission `README.md`.
