@@ -62,3 +62,10 @@ Log every bug, wrong assumption, Fiber RPC quirk, or environment issue here with
 - **Symptom / Wrong Assumption:** `deploy/Dockerfile` included `COPY --from=builder /app/public ./public`, which fails `docker build` when no `public/` directory exists in git.
 - **Root Cause:** Phase 5 (`public/embed.js`) was dropped per ADR-009, leaving `public/` absent.
 - **Fix / Rule Added:** Added `public/.gitkeep`, set `NODE_OPTIONS="--max-old-space-size=1536"` for 4GB Lightsail RAM safety, ran `npx prisma db push --skip-generate` in container entrypoint, and added `deploy/lightsail-setup.sh`.
+
+### F-008 — Stable++ Pudge Testnet RUSD Faucet, Swap & Mint Aggregator Stalled (2026-12-07)
+- **Symptom:** All 3 self-serve ways to obtain Pudge testnet RUSD failed on `testnet0815.stablepp.xyz`:
+  1. **Claim 20 RUSD faucet:** `TransactionFailedToVerify: Script(TransactionScriptError { source: Inputs[0].Type, cause: ValidationFailure: error code 26 })` (faucet hot-wallet cell depleted/invalid).
+  2. **Swap RUSD:** External testnet swap page down.
+  3. **Mint RUSD against CKB / BTC collateral:** CKB vault stuck in Recovery Mode (`Price Alert`); BTC vault (`346.6%` CR) confirmed intent (`0x5d…f01f`) but stalled indefinitely on `Aggregator executing — High Network Traffic` (`Queue 7/40`).
+- **Workaround / Decision:** Switched Cartly's live `/demo` store (`10.00 CKB` digital / `25.00 CKB` physical) and default product asset to **CKB** so every checkout settles 100% live over our funded `ChannelReady` Pudge Fiber CKB channel (`0xca8677b18383...`). Kept RUSD UDT support intact and requested testnet RUSD from DevRel in Build on CKB Telegram.

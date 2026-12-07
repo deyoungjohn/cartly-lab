@@ -155,3 +155,7 @@
 - Scrubbed public `cartly/README.md` and `cartly/deploy/README.md` to minimal stealth versions removing all hackathon, judge, CKBoost, blueprint, and architecture-exposing keywords.
 - Added `src/lib/__tests__/stealth-guard.test.ts` (runs in `npm test` & GitHub Actions CI) that fails if any `.md` file in `cartly` contains forbidden keywords (`hackathon`, `ckboost`, `show me the use case`, `prize`, `judge(s)`, `rubric`, `submission`, `blueprint`, `build plan`, `dec 18`, `bri/mdi venture`, `shared public lsp`, `commendation`).
 - Created Google Tasks reminder for **Thursday, Dec 17, 2026 (09:00)** — 1 day before the Dec 18 23:59 UTC deadline — to remove `stealth-guard.test.ts`, restore all hackathon keywords, and write the final human-reviewed submission `README.md`.
+
+### 2026-12-07 — Switched Live Demo Store to CKB for Live Pudge Fiber Settlement (`feat/demo-ckb-live-default`)
+- Switched `DEMO_DIGITAL_SPEC` (`10.00 CKB`) and `DEMO_PHYSICAL_SPEC` (`25.00 CKB`) in `src/lib/demo-seed.ts` (syncing existing DB rows on `--seed`) and defaulted `NewProductForm` to `CKB` so `/demo` settles real off-chain Fiber HTLC payments over our `ChannelReady` Pudge CKB channel.
+- Logged `F-008` in `FRICTION_LOG.md` documenting Stable++'s stalled Pudge testnet RUSD faucet/swap/aggregator.
