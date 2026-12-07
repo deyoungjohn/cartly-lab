@@ -165,3 +165,4 @@
 - Upgraded `HostedCheckout` two-tone Merchant+Product card to high-contrast `#ffffff` (left) + `#181615` (right) against the `#f04e13` band.
 - Added BeUI-inspired `MorphSelect` (`src/components/ui/morph-select.tsx`) and wired it across all select menus.
 - Added `Label`, `Input`, and `FloatingLabelInput` from uploaded `ui.zip` + `spectrumui.zip`, wired across every input on the site, documented as locked invariants in `DESIGN.md` & `ORCHESTRATOR.md` (ADR-010), and enforced via `src/lib/__tests__/ui-invariants.test.ts` (36/36 tests passing).
+- Added merchant UX cleanup on top of UI invariants: `beforeunload` reload warning on `/app/products/new`, mandatory Business Name on both email and wallet signups (eliminating `Store 0x...`), removed all dev/infra webhook/pubkey/HMAC fields from `/app/settings`, mapped `Fibt` → `Fiber Testnet (Pudge)`, rephrased Settings subtitle, and moved **Products** before **Payments** in the sidebar.
