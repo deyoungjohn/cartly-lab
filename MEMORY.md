@@ -192,3 +192,10 @@
 - Renamed **New payment link** → **New product** in `OverviewView`.
 - **Note from Neon (Build on CKB TG admin):** Confirmed we can create our own Pudge testnet xUDT token for live stablecoin demonstration via `https://docs.nervos.org/docs/dapp/create-token` (useful fallback for Stable++ RUSD `F-008` if we want a second live Fiber UDT channel alongside CKB).
 - Verified full quality gate: `prisma validate`, `next build` (32 routes), `tsc --noEmit`, and 41/41 Vitest tests across 13 test files passed.
+
+### 2026-12-08 — Monochrome Checkout Band, Product-First Card, Viewport-Aware DateRangePicker, Live Notification Bell & Email Toggle Gate (`feat/checkout-band-picker-bell-email-gate`)
+- Removed the orange background from the top band of `HostedCheckout` (now pure `#ffffff` in Light mode and `#0e0d0c` in Dark mode) while retaining Amazon Orange accents on buttons, logo, badges, and `CheckoutStatusTrack`; flipped the checkout header card so the **Product name** is bold & larger above the **Store name**.
+- Made BeUI `DateRangePicker` viewport position-aware (`useLayoutEffect` + resize/scroll listeners), automatically flipping upward (`top`) or right-aligned (`right`) so the calendar popover always stays inside the visible viewport.
+- Wired real merchant notifications via `GET /api/notifications` + `NotificationBell` in `PageHeader` (live settled sales, pending physical shipments, low/out-of-stock products, and missing payout wallet alerts with unread count badge and read-state tracking).
+- Disabled the `Email me on every sale` switch in `SettingsView` (`disabled={!hasValidEmail}`, forced OFF visually and on save) whenever the merchant has not entered a valid notification email.
+- Verified full quality gate: `prisma validate`, `next build` (33 routes), `tsc --noEmit`, and 41/41 Vitest tests across 13 test files passed.
