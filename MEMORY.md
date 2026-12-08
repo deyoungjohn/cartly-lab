@@ -182,3 +182,13 @@
 - Cleaned up `HostedCheckout`: removed amount from **Connect Wallet & Pay**, removed the blue dot before `{asset} on Nervos Fiber Network`, and added a Light/Dark theme toggle with light-mode band styling.
 - Upgraded `/receipt/[orderId]`: state-aware `Merchant dashboard` button (visible ONLY when logged in as the product's owner), human-readable UTC timestamps (`Dec 8, 2026, 10:34 AM UTC`), and zero-dependency client-side **Download PDF** receipt export (`DownloadPdfButton`).
 - Removed trailing `→` from `Receipt` links in `OrdersTable`.
+
+### 2026-12-08 — BeUI DateRangePicker, Settled-Only Sales Table, Unpaid Receipt Guard, Orange Light Checkout Band & Overview CTA (`feat/sales-filter-date-range-and-light-band`)
+- Added BeUI-inspired motion `DateRangePicker` (`src/components/ui/date-range-picker.tsx`) with morphing calendar popover, hover range preview, summary header, Clear button, and quick-pick presets; wired into `StatementsCard` and locked via CI invariant in `src/lib/__tests__/ui-invariants.test.ts` (forbids raw `type="date"` inputs anywhere in `src/`).
+- Fixed abandoned checkouts leaking into Sales & Receipts:
+  - `getLiveOverviewSnapshot()` and `GET /api/dashboard/orders` now auto-expire stale `PENDING` orders past `expiresAt` (`EXPIRED`) and return **settled `PAID` sales only** in the sales ledger.
+  - `OrdersTable` only renders `Receipt` links for `PAID` orders; `/receipt/[orderId]` blocks receipt/PDF rendering for `PENDING` or `EXPIRED` orders with a clean `No Receipt Available` card.
+- Restored rich Cartly Amazon Orange gradient (`#f59122 → #e47911 → #c96408`) on the light-mode checkout band in `HostedCheckout` with high-contrast white theme toggle pill.
+- Renamed **New payment link** → **New product** in `OverviewView`.
+- **Note from Neon (Build on CKB TG admin):** Confirmed we can create our own Pudge testnet xUDT token for live stablecoin demonstration via `https://docs.nervos.org/docs/dapp/create-token` (useful fallback for Stable++ RUSD `F-008` if we want a second live Fiber UDT channel alongside CKB).
+- Verified full quality gate: `prisma validate`, `next build` (32 routes), `tsc --noEmit`, and 41/41 Vitest tests across 13 test files passed.
