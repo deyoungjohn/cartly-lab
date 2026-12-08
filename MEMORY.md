@@ -175,3 +175,10 @@
 ### 2026-12-08 — EVM Wallet Connect & Pay on Real Merchant Checkouts (`feat/evm-wallet-checkout-pay`)
 - Added `POST /api/checkout/[slug]/wallet-pay` validating EVM `0x...` address, EIP-191 `personal_sign` signature bound to `order.paymentHash`, and `Idempotency-Key` single-flight lock before settling live over Cartly's Pudge testnet Fiber channel.
 - Replaced `Open in Fiber Wallet` with **Connect Wallet & Pay** (`MetaMask`, `OKX`, `Rabby`, `Coinbase Wallet`) on all real merchant checkouts (`/pay/[slug]`), while keeping Demo Wallet strictly on `/demo`.
+
+### 2026-12-08 — Real Product Switch, Paused Product View + API 403 Block, Checkout Theme Toggle & Owner-Aware PDF Receipt (`feat/receipt-pdf-paused-state-theme-toggle`)
+- Replaced clickable `Active`/`Paused` pill in `ProductsView` with a real accessible `role="switch"` toggle.
+- Paused products now display product details + a `Sales Paused` notice on `/pay/[slug]` (no raw 404), while `POST /api/checkout/[slug]/orders`, `POST /api/checkout/[slug]/wallet-pay`, and `POST /api/demo-wallet/pay` hard-block paused products with HTTP `403`.
+- Cleaned up `HostedCheckout`: removed amount from **Connect Wallet & Pay**, removed the blue dot before `{asset} on Nervos Fiber Network`, and added a Light/Dark theme toggle with light-mode band styling.
+- Upgraded `/receipt/[orderId]`: state-aware `Merchant dashboard` button (visible ONLY when logged in as the product's owner), human-readable UTC timestamps (`Dec 8, 2026, 10:34 AM UTC`), and zero-dependency client-side **Download PDF** receipt export (`DownloadPdfButton`).
+- Removed trailing `→` from `Receipt` links in `OrdersTable`.
