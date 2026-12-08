@@ -85,3 +85,11 @@ Cartly supports **both Light Mode and Dark Mode** with WCAG AA contrast across e
 - **Morph Select (Mandatory Invariant):** Every select dropdown across Cartly MUST use `MorphSelect` (`src/components/ui/morph-select.tsx`, BeUI-inspired spring-morphing trigger-to-panel select). Raw `<select>` elements are forbidden and fail CI.
 - **Receipt Hashes & Actions:** Long cryptographic hashes on `/receipt/[orderId]` MUST be abbreviated and click-to-copy (`CopyableHash`), and bottom receipt action buttons MUST be center-aligned.
 - **Checkout Hero Card Contrast:** The two-tone Merchant/Product + Amount Due card over the `#f04e13` accent band MUST maintain crisp separation using an elevated `#ffffff` left surface (`#1c1917` text) paired with a `#181615` right surface (`#faf8f5` text).
+
+---
+
+## Palette Revision — Amazon Orange + Cobalt Blue (2026-12-08)
+- **Primary Brand Accent:** Amazon Orange (`#e47911` light with `#ffffff` ink; `#ff9900` dark with `#121110` ink for 9.3:1 WCAG AAA contrast; hover `#c9660a` light / `#ffad33` dark; container `#fff7e6` light / `#2c200e` dark).
+- **Secondary Crypto/Rail Accent:** Replaced teal/green (`#0f766e` / `#2dd4bf`) with Cobalt Blue (`#2563eb` light / `#60a5fa` dark; soft background `#eff6ff` light / `rgb(96 165 250 / 0.14)` dark).
+- **Checkout Top Band:** Toned-down warm obsidian-amber gradient (`#231a10 → #181410` with subtle Amazon Orange radial glow) instead of a full-width bright solid orange wall.
+- **Demo Wallet Scoping:** The 1-click Demo Wallet payment button is strictly restricted to `/demo` (`nusantara-studio`) products and never appears on real merchant checkouts.

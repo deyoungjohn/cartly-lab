@@ -166,3 +166,8 @@
 - Added BeUI-inspired `MorphSelect` (`src/components/ui/morph-select.tsx`) and wired it across all select menus.
 - Added `Label`, `Input`, and `FloatingLabelInput` from uploaded `ui.zip` + `spectrumui.zip`, wired across every input on the site, documented as locked invariants in `DESIGN.md` & `ORCHESTRATOR.md` (ADR-010), and enforced via `src/lib/__tests__/ui-invariants.test.ts` (36/36 tests passing).
 - Added merchant UX cleanup on top of UI invariants: `beforeunload` reload warning on `/app/products/new`, mandatory Business Name on both email and wallet signups (eliminating `Store 0x...`), removed all dev/infra webhook/pubkey/HMAC fields from `/app/settings`, mapped `Fibt` → `Fiber Testnet (Pudge)`, rephrased Settings subtitle, and moved **Products** before **Payments** in the sidebar.
+
+### 2026-12-08 — Amazon Orange + Cobalt Blue Palette, Toned Checkout Band & Demo-Only Wallet Rule (`feat/amazon-orange-palette-and-wallet-pay`)
+- Shifted Cartly's primary accent from `#f04e13` to **Amazon Orange** (`#e47911` light / `#ff9900` dark with `#121110` dark ink) and replaced the teal-green crypto accent with **Cobalt Blue** (`#2563eb` light / `#60a5fa` dark) across `globals.css`, `CartlyLogo`, and `src/app/icon.svg`.
+- Toned down the `HostedCheckout` top band to a warm obsidian-amber gradient.
+- Permanently removed the Demo Wallet button from real merchant checkouts (shown only when `merchant.slug === "nusantara-studio"`), replacing it with an **Open in Fiber Wallet** (`fiber:<invoice>`) deep-link button + QR + Copy Invoice.
