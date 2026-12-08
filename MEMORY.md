@@ -171,3 +171,7 @@
 - Shifted Cartly's primary accent from `#f04e13` to **Amazon Orange** (`#e47911` light / `#ff9900` dark with `#121110` dark ink) and replaced the teal-green crypto accent with **Cobalt Blue** (`#2563eb` light / `#60a5fa` dark) across `globals.css`, `CartlyLogo`, and `src/app/icon.svg`.
 - Toned down the `HostedCheckout` top band to a warm obsidian-amber gradient.
 - Permanently removed the Demo Wallet button from real merchant checkouts (shown only when `merchant.slug === "nusantara-studio"`), replacing it with an **Open in Fiber Wallet** (`fiber:<invoice>`) deep-link button + QR + Copy Invoice.
+
+### 2026-12-08 — EVM Wallet Connect & Pay on Real Merchant Checkouts (`feat/evm-wallet-checkout-pay`)
+- Added `POST /api/checkout/[slug]/wallet-pay` validating EVM `0x...` address, EIP-191 `personal_sign` signature bound to `order.paymentHash`, and `Idempotency-Key` single-flight lock before settling live over Cartly's Pudge testnet Fiber channel.
+- Replaced `Open in Fiber Wallet` with **Connect Wallet & Pay** (`MetaMask`, `OKX`, `Rabby`, `Coinbase Wallet`) on all real merchant checkouts (`/pay/[slug]`), while keeping Demo Wallet strictly on `/demo`.
