@@ -224,3 +224,11 @@
 - Updated UI link previews and copy in `new-product-form.tsx`, `hosted-checkout.tsx`, `landing-page.tsx`, and `faq-accordion.tsx`.
 - Expanded `src/lib/__tests__/e2ee-zero-knowledge.test.ts` (7 tests, 48/48 total) proving v2 short-key roundtrip, server blindness, unpaid visitor blindness, wrong-key rejection, and v1 `#k=` backward compatibility.
 - **Permanent Packaging Rule:** Always ship two separate `.bundle.zip` archives (`cartly-*.bundle.zip` and `cartly-lab-*.bundle.zip`) so `fetch-cartly-bundles.sh` picks up both automatically.
+
+### 2026-12-09 — Universal Inventory Management & Checkout Out-of-Stock Guard (`feat/inventory-management`)
+- Added `Product.showInventory Boolean @default(true)` in `prisma/schema.prisma` and unified `stockCount` across **both** `DIGITAL` and `PHYSICAL` products.
+- Required `stockCount >= 1` on `createProductSchema` (`src/lib/product-rules.ts`) and `NewProductForm` for every new product, paired with an accessible **Show inventory to buyers** toggle (`showInventory`).
+- Added inline `-` / `+` stock stepper controls and a `Shown`/`Hidden` buyer-visibility toggle to the **Inventory** column in `ProductsView` (`PATCH /api/products/[id]` now supports `stockCount` and `showInventory` on all product types).
+- Enforced hard out-of-stock blocks (`HTTP 409`) across `POST /api/checkout/[slug]/orders`, `POST /api/checkout/[slug]/wallet-pay`, and `POST /api/demo-wallet/pay`, atomic `stockCount` decrement on `PENDING → PAID` in `GET /api/orders/[orderId]/status`, and low/out-of-stock notifications in `GET /api/notifications` for all product types.
+- Upgraded `HostedCheckout` (`/pay/[slug]`): clearly displays an **Out of Stock** card and disables checkout when `stockCount <= 0`, and displays a remaining-stock badge (`Only X left in stock` / `X in stock`) when `showInventory` is enabled.
+- Verified full quality gate: `prisma validate`, `next build` (34 routes), `tsc --noEmit`, and 48/48 Vitest tests across 14 test files passed.
