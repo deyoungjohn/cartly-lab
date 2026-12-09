@@ -59,3 +59,9 @@
 ### ADR-010 — FloatingLabelInput & MorphSelect as CI-Enforced UI Invariants (2026-12-07)
 - **Decision:** Lock `FloatingLabelInput` (SpectrumUI) for all text/email/password/number/search inputs and `MorphSelect` (BeUI-inspired) for all select dropdowns across Cartly, enforced automatically in Vitest CI (`src/lib/__tests__/ui-invariants.test.ts`).
 - **Rationale:** Guarantees cohesive startup-grade form polish across every page without drift as new features are added.
+
+## ADR-011: Zero-Knowledge End-to-End Encryption (2-of-2 Split: `#k=` + Fiber HTLC Preimage)
+- **Date:** 2026-12-08
+- **Status:** Accepted (Extends ADR-002)
+- **Decision:** Encrypt every newly uploaded `DIGITAL` product file locally inside the merchant's browser (`AES-256-GCM`) with a random 32-byte `FEK`, split `FEK` into two 32-byte XOR shares (`FEK = serverShare XOR linkKey`), embed `linkKey` in the payment link's RFC 3986 URL fragment (`/pay/<slug>#k=<base64url>`, never sent to servers), and upload ONLY `encryptedBlob` + `serverShare` to Cartly. Cartly wraps `serverShare` per-order with the Fiber HTLC `payment_preimage`.
+- **Rationale:** Makes digital products mathematically unreadable to Cartly ("We never see it; we only hold it")—even with full server, database, and `CARTLY_MASTER_KEY` access—while preserving pay-to-decrypt gating (unpaid visitors with `#k=` cannot decrypt without settling the Fiber invoice to obtain `serverShare`) and backward compatibility (`Product.e2eeClientEncrypted = false`) for seeded demo products.
