@@ -218,3 +218,9 @@
   - `src/components/marketing/landing-page.tsx` & `faq-accordion.tsx`: Elevated **Zero-Knowledge End-to-End Encryption ("We never see it; we only hold it")** as a flagship UVP across the hero, metrics (`E2EE`), ecosystem strip, feature showcase, how-it-works section (`0 bytes` server visibility), and FAQ.
   - `src/lib/__tests__/e2ee-zero-knowledge.test.ts`: Added 6 cryptographic unit tests proving full roundtrip, server blindness (even with `CARTLY_MASTER_KEY` + `preimage`), unpaid buyer blindness (with `#k=` alone), wrong-key rejection, hash validation, and legacy product compatibility.
 - Verified full quality gate: `prisma validate`, `next build` (34 routes), `tsc --noEmit`, and 47/47 Vitest tests across 14 test files passed.
+
+### 2026-12-09 — Short 22-Char Zero-Knowledge E2EE Link Fragment (`feat/short-e2ee-link-fragment`)
+- Upgraded `src/lib/crypto/browser.ts` to v2 short bare `#<22-char>` fragments (16-byte / 128-bit random `linkKey`, 32-byte XOR mask derived via `SHA-256("cartly-e2ee-v2:" || linkKey)`), cutting digital product URL fragments in half (22 chars vs. 45 chars, no `k=` prefix) while maintaining full backward compatibility with v1 43-char `#k=` links.
+- Updated UI link previews and copy in `new-product-form.tsx`, `hosted-checkout.tsx`, `landing-page.tsx`, and `faq-accordion.tsx`.
+- Expanded `src/lib/__tests__/e2ee-zero-knowledge.test.ts` (7 tests, 48/48 total) proving v2 short-key roundtrip, server blindness, unpaid visitor blindness, wrong-key rejection, and v1 `#k=` backward compatibility.
+- **Permanent Packaging Rule:** Always ship two separate `.bundle.zip` archives (`cartly-*.bundle.zip` and `cartly-lab-*.bundle.zip`) so `fetch-cartly-bundles.sh` picks up both automatically.
