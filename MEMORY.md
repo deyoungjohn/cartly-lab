@@ -306,3 +306,16 @@
   - Added SSRF-validated (`assertSafeWebhookUrl`, HTTPS-only) `customFnnRpcUrl` persistence in `GET`/`PATCH /api/settings` (redacted in demo mode) and a `FloatingLabelInput` in `SettingsView`.
   - Added an explicit **Hosted Testnet Relay vs. Self-Hosted FNN (Non-Custodial)** disclosure banner and status chip in `SettingsView`.
 - **Tests & Verification:** Added `src/lib/__tests__/payouts.test.ts` (2 tests for CSV parsing/validation and asset-native payout aggregation); verified full quality gate: `prisma validate`, `next build` (37 routes including `/api/payouts` and `/api/payouts/[id]/execute`), `tsc --noEmit`, and 67/67 Vitest tests across 20 test files passed.
+
+### 2026-12-10 — Senior Engineer Review Remediation Item 5: RUSD xUDT Channel Support, 6 Interactive Landing Suite Tabs & Public `/docs` (`feat/review-item5-rusd-udt-landing-tabs-docs`)
+- **RUSD (xUDT) Channel Detection & Provisioning (`src/app/api/fiber/health/route.ts`, `src/components/dashboard/new-product-form.tsx`, `deploy/lightsail-fnn-setup.sh`, `.env.example`):**
+  - Updated `GET /api/fiber/health` to report live `rusdConfigured`, `rusdChannelReady` (matching `funding_udt_type_script` against `FIBER_RUSD_UDT_TYPE_SCRIPT_JSON`), and `udtChannelCount`.
+  - Updated `NewProductForm` to probe `/api/fiber/health` on mount, display accurate live badges (`Live` vs `Configured` vs `UDT Setup`) in the `MorphSelect` asset selector, and show an honest inline notice when `RUSD` is selected without an open UDT channel.
+  - Added `--open-udt-channel [AMOUNT] [UDT_TYPE_SCRIPT_JSON]` to `deploy/lightsail-fnn-setup.sh` to open an xUDT/RUSD channel via `open_channel` (`funding_udt_type_script`), persist `FIBER_RUSD_UDT_TYPE_SCRIPT_JSON` in `.env`, and restart `cartly-web`.
+- **Interactive 6-Tab `Merchant Suite` & Honest Custody Copy (`src/components/marketing/landing-page.tsx`, `src/components/marketing/external-nav.tsx`):**
+  - Replaced the static 3-card preview in `Merchant Suite` with 6 distinct per-tab panels (`Dashboard Overview`, `Payment Links`, `Zero-Knowledge E2EE`, `Physical Orders`, `Fiber Payouts`, `Verifiable Receipts`), each with its own subtitle, CTA link, and 3 tailored cards.
+  - Aligned hero, FAQ, and ecosystem pills with the honest Hosted Testnet Relay vs. Self-Hosted BYO-FNN architecture and JoyID Passkey (CCC) support.
+  - Added `Docs` (`/docs`) links to `ExternalNav` (desktop + mobile) and the landing page footer.
+- **Public Technical Documentation (`/docs`, `src/app/docs/page.tsx`):**
+  - Built `/docs` with sticky section navigation covering Quickstart, 2-of-2 Zero-Knowledge E2EE crypto flow & Key Vault backup, Nervos Fiber RPC methods & RUSD xUDT channel setup, JoyID/CCC wallet authentication, Hosted Testnet Relay vs. Self-Hosted BYO-FNN custody disclosure, and Security guarantees.
+- **Verification:** Verified full quality gate: `bash -n deploy/lightsail-fnn-setup.sh`, `prisma validate`, `next build` (38 routes including static `/docs`), `tsc --noEmit`, and 67/67 Vitest tests across 20 test files passed.
