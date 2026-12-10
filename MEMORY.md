@@ -293,3 +293,16 @@
 - **First-Class JoyID / CKB UI (`src/components/dashboard/wallet-connect-modal.tsx`, `src/components/checkout/hosted-checkout.tsx`):**
   - Promoted **Connect JoyID Passkey / CKB Wallet (CCC)** as the primary wallet CTA in both merchant sign-in / payout-wallet linking and buyer checkout (`/pay/[slug]`), keeping MetaMask / EVM as a clean secondary option.
 - Added `src/lib/__tests__/ccc-wallet-auth.test.ts` verifying real CCC CKB Secp256k1 signature authentication, nonce mismatch rejection, and message tamper rejection; verified full quality gate: `prisma validate`, `next build` (35 routes), `tsc --noEmit`, and 65/65 Vitest tests across 19 test files passed.
+
+### 2026-12-10 — Senior Engineer Review Remediation Item 4: Real Fiber Payouts (`send_payment`), DB-Backed Ledger & Bring-Your-Own-FNN RPC (`feat/review-item4-real-payouts-and-byo-fnn`)
+- **Database Schema (`prisma/schema.prisma`):** Added `PayoutStatus` (`WAITING`, `COMPLETED`, `FAILED`), `PayoutKind` (`PAYOUT`, `REFUND`, `CHANNEL_CLOSE`), `Payout` model (with `paymentHash`, `feeAmount`, `errorMessage`, `executedAt`), and `Merchant.customFnnRpcUrl` for self-hosted Fiber Node RPC routing.
+- **Real Fiber Payouts API & Ledger (`src/lib/fiber/client.ts`, `src/lib/payouts/server.ts`, `src/app/api/payouts/route.ts`, `src/app/api/payouts/[id]/execute/route.ts`):**
+  - Added `createFiberClientForMerchant(customFnnRpcUrl)` routing outbound Fiber RPC calls to a merchant's configured HTTPS FNN endpoint when present, falling back to Cartly's hosted Pudge testnet Fiber node.
+  - Added `GET /api/payouts` and authenticated `POST /api/payouts` (parses and validates Fiber invoices, Fiber compressed pubkeys for keysend, and CKB addresses, persisting `WAITING` rows in PostgreSQL).
+  - Added authenticated `POST /api/payouts/[id]/execute` dispatching live Fiber `send_payment` RPC (supports BOLT-style Fiber `invoice` and `keysend` via `target_pubkey`, rejects L1 `ckt1...` addresses with clear Fiber-channel guidance, and records `COMPLETED` + `paymentHash` + fee or `FAILED` + error in PostgreSQL).
+- **Payouts Dashboard (`src/app/app/payouts/page.tsx`, `src/components/dashboard/payouts-view.tsx`, `src/lib/dashboard/mock-data.ts`):**
+  - Replaced mock payouts with live PostgreSQL-backed `getLivePayoutsSnapshot()`, asset-native totals (`formatAssetTotals`), real bar chart buckets, inline **Approve & send** button invoking `/api/payouts/[id]/execute`, payment hash / error telemetry, and an honest custody/settlement mode callout.
+- **Bring-Your-Own-FNN & Honest Custody Disclosure in Settings (`src/app/api/settings/route.ts`, `src/components/dashboard/settings-view.tsx`):**
+  - Added SSRF-validated (`assertSafeWebhookUrl`, HTTPS-only) `customFnnRpcUrl` persistence in `GET`/`PATCH /api/settings` (redacted in demo mode) and a `FloatingLabelInput` in `SettingsView`.
+  - Added an explicit **Hosted Testnet Relay vs. Self-Hosted FNN (Non-Custodial)** disclosure banner and status chip in `SettingsView`.
+- **Tests & Verification:** Added `src/lib/__tests__/payouts.test.ts` (2 tests for CSV parsing/validation and asset-native payout aggregation); verified full quality gate: `prisma validate`, `next build` (37 routes including `/api/payouts` and `/api/payouts/[id]/execute`), `tsc --noEmit`, and 67/67 Vitest tests across 20 test files passed.
