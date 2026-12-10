@@ -337,3 +337,11 @@
 ### 2026-12-10 — Fix Unescaped Newlines in `lightsail-fnn-setup.sh` Embedded Python Blocks (`feat/fix-udt-whitelist-heredoc`)
 - Fixed literal newlines inside two `<< 'PYEOF'` blocks (`whitelist_udt_in_config` and `cmd_open_udt_channel` `.env` writer) in `deploy/lightsail-fnn-setup.sh` and verified all 8 embedded `PYEOF` blocks compile cleanly with `python3` `compile()` + `bash -n`.
 - Confirmed Step 1 (`CUSD` xUDT minting on Pudge testnet via decrypted Fiber `ckb/key`) already succeeded on-chain; re-running `--setup-stablecoin` detects the existing balance idempotently and proceeds straight to whitelisting + opening the live `CUSD` Fiber channel.
+
+### 2026-12-10 — Live Pudge Testnet `CUSD` xUDT Whitelisted on Both FNN Nodes & Fix Empty `addresses[]` on Restart (`feat/fix-udt-open-channel-peer-id`)
+- **Live On-Chain `CUSD` xUDT Type Script (Pudge Testnet):**
+  - `code_hash`: `0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb`
+  - `hash_type`: `type`
+  - `args`: `0xb888c9a3b1c1a93bf5de66b99f405b0d16b87cb2a321733844d1ec79e85ce00800000000`
+  - Confirmed loaded in `node_info.udt_cfg_infos` (`name: "CUSD"`, `auto_accept_amount: "0x0"`) on live Lightsail FNN nodes.
+- **Fix (`deploy/lightsail-fnn-setup.sh`):** Updated `cmd_open_udt_channel` so it only requires `m_pubkey` (skipping `connect_peer` when `node_info.addresses` is empty right after container restart, since both FNN nodes are already connected peers).
