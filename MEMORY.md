@@ -326,3 +326,10 @@
   - Copied `scripts/` into the `cartly-web` Docker runner image so `npx tsx scripts/issue-testnet-xudt.ts` runs directly inside the container with zero host Node dependencies.
   - Added `--setup-stablecoin [MINT_AMT] [CHANNEL_AMT]` (defaults `10000` / `5000`) to `deploy/lightsail-fnn-setup.sh`: mints the xUDT from `~/cartly-fnn/buyer/ckb/key`, adds `CartlyUSD` with verified Pudge xUDT `cell_deps` Type ID (`0x44ec8b96...`) and `auto_accept_amount: 0` to `ckb.udt_whitelist` on both Merchant & Buyer FNN `config.yml`, restarts both FNNs, opens a live Fiber xUDT channel, updates `FIBER_RUSD_UDT_TYPE_SCRIPT_JSON` in `~/cartly/.env`, restarts `cartly-web`, and polls until `CHANNEL_READY`.
 - **Tests & Verification:** Added `src/lib/__tests__/xudt-script.test.ts` (2 tests); verified `bash -n deploy/lightsail-fnn-setup.sh`, `prisma validate`, `next build`, `tsc --noEmit`, and 69/69 Vitest tests across 21 test files passed.
+
+### 2026-12-10 — Abbreviate Custom Stablecoin to `CUSD` & Decrypt Fiber v0 Encrypted `ckb/key` (`feat/cusd-xudt-key-fix`)
+- **Root Cause Fixed:** `nervos/fiber:0.10.1` migrates plaintext `ckb/key` in-place to an encrypted binary format (`version=0x00 || salt[16] || nonce[12] || ciphertext || gcmTag[16]` derived via `scrypt` + `FIBER_SECRET_KEY_PASSWORD`) on first boot, causing raw bash `tr` reading of `ckb/key` to strip null bytes and fail hex validation.
+- **Fix (`scripts/issue-testnet-xudt.ts`, `deploy/lightsail-fnn-setup.sh`, `src/lib/__tests__/xudt-script.test.ts`):**
+  - Added `decryptFiberKeyBytes()` implementing Fiber's exact `v0` `scrypt` (`N=131072` / `32768`, `r=8`, `p=1`) + `AES-256-GCM` decryption in Node `node:crypto` (with plaintext hex and raw 32-byte fallbacks).
+  - Updated `lightsail-fnn-setup.sh --setup-stablecoin` to source `~/cartly-fnn/.fnn.env` and pass `ISSUER_KEY_B64` (`base64 -w0`) + `FIBER_SECRET_KEY_PASSWORD` into `cartly-web`.
+  - Renamed `CartlyUSD` → **`CUSD`** across the issuance script, `udt_whitelist` config injection, and unit tests (70/70 tests passing).
