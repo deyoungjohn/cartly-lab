@@ -345,3 +345,10 @@
   - `args`: `0xb888c9a3b1c1a93bf5de66b99f405b0d16b87cb2a321733844d1ec79e85ce00800000000`
   - Confirmed loaded in `node_info.udt_cfg_infos` (`name: "CUSD"`, `auto_accept_amount: "0x0"`) on live Lightsail FNN nodes.
 - **Fix (`deploy/lightsail-fnn-setup.sh`):** Updated `cmd_open_udt_channel` so it only requires `m_pubkey` (skipping `connect_peer` when `node_info.addresses` is empty right after container restart, since both FNN nodes are already connected peers).
+
+### 2026-12-11 — Replayable Checkout Sessions (Clear Terminal `paid`/`expired`/`failed` State on Revisit) (`feat/fix-demo-replayable-checkout`)
+- **Root Cause:** `HostedCheckout` persisted `stage: "paid"` in `localStorage` (`cartly:checkout:v1:${slug}`) after settlement and restored it unconditionally on mount—causing any revisit to a previously purchased demo or merchant link on the same browser profile to immediately race straight to the completed `Payment settled on Fiber` screen.
+- **Fix (`src/lib/checkout/state.ts`, `src/components/checkout/hosted-checkout.tsx`, `src/lib/__tests__/checkout-state.test.ts`):**
+  - Added `shouldRestorePersistedSession()` so crash recovery ONLY restores active in-flight sessions (`awaiting_payment` before expiry, `sent`, `detected`, `unlocking`), while discarding completed (`paid`), `expired`, or `failed` sessions on mount.
+  - Cleared `localStorage` as soon as a checkout settles (`reconciled === "paid"`) while keeping React state intact on the current tab for downloading the decrypted file or opening `/receipt/[orderId]`.
+  - Verified full quality gate: `prisma validate`, `next build`, `tsc --noEmit`, and 71/71 Vitest tests across 21 test files passed.
