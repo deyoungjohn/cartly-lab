@@ -281,3 +281,15 @@
   - Added a **Download key backup (.txt)** button and explicit browser-only key recovery warning on the E2EE product creation success card (`NewProductForm`).
   - Added **Export E2EE keys** / **Import E2EE keys** JSON vault controls in `ProductsView`, per-row **Backup key** buttons, demo fallback for `sea-fintech-ui-kit`, and a clear missing-key warning (disabling broken key-less link copies) when a merchant opens their dashboard on a browser that lacks the local `#fragment` key.
 - Expanded `src/lib/__tests__/demo-seed.test.ts` (4 tests) proving Node→Browser ZK E2EE roundtrip, fail-closed server-only decryption, and key backup JSON/TXT export/import; verified full quality gate: `prisma validate`, `next build` (35 routes), `tsc --noEmit`, and 64/64 Vitest tests across 18 test files passed.
+
+### 2026-12-10 — Senior Engineer Review Remediation Item 3: Nervos CCC & JoyID Passkey Wallet Integration (`feat/review-item3-ccc-joyid-wallet`)
+- **Global CCC Provider (`src/components/providers/ccc-provider.tsx`, `src/app/layout.tsx`, `next.config.ts`):**
+  - Installed `@ckb-ccc/connector-react` (`2.3.1`) and wrapped `RootLayout` in a client-side `<CccProvider>` configured for `CKB Testnet (Pudge)` (default) and `CKB Mainnet`, enabling **JoyID Passkey**, UTXO Global, OKX, Rei, and MetaMask across the entire app.
+  - Updated `connect-src` in `next.config.ts` CSP to include `wss:` for CCC RPC/wallet transports.
+- **Server-Side CCC Cryptographic Verification (`src/lib/auth/wallet-challenge.ts`, `src/app/api/auth/wallet/route.ts`, `src/app/api/checkout/[slug]/wallet-pay/route.ts`):**
+  - Added `CccSignatureSchema` and `verifyCccWalletSignature()` using `@ckb-ccc/core` (`ccc.Signer.verifyMessage`) verifying `JoyId`, `CkbSecp256k1`, `EvmPersonal`, `BtcEcdsa`, `DogeEcdsa`, and `NostrEvent` signatures bound to the claimed address and single-use server nonce (or order `paymentHash` on checkout).
+  - Upgraded `POST /api/auth/wallet` so merchants can now sign in passwordlessly with **JoyID Passkey (`ckt1...`/`ckb1...`)** or any CKB wallet directly (alongside MetaMask/EVM EIP-191).
+  - Upgraded `POST /api/checkout/[slug]/wallet-pay` to accept and verify CKB (`ckt1...`/`ckb1...`) and JoyID CCC signatures in addition to EVM EIP-191 signatures.
+- **First-Class JoyID / CKB UI (`src/components/dashboard/wallet-connect-modal.tsx`, `src/components/checkout/hosted-checkout.tsx`):**
+  - Promoted **Connect JoyID Passkey / CKB Wallet (CCC)** as the primary wallet CTA in both merchant sign-in / payout-wallet linking and buyer checkout (`/pay/[slug]`), keeping MetaMask / EVM as a clean secondary option.
+- Added `src/lib/__tests__/ccc-wallet-auth.test.ts` verifying real CCC CKB Secp256k1 signature authentication, nonce mismatch rejection, and message tamper rejection; verified full quality gate: `prisma validate`, `next build` (35 routes), `tsc --noEmit`, and 65/65 Vitest tests across 19 test files passed.
