@@ -256,3 +256,9 @@
 - **MEDIUM-3 (HTTP Security Headers):** Disabled `poweredByHeader` and added `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` in `next.config.ts`.
 - **LOW-1 & LOW-2 (Upload Cap, Sanitized `500`s & `/api/fiber/health`):** Enforced 25 MB upload limit before buffering in `POST /api/products` (`413`), restricted detailed node IDs/versions/channel counts/RPC errors in `GET /api/fiber/health` to authenticated merchants, and sanitized `500` error responses across updated API routes.
 - Verified full quality gate: `prisma validate`, `next build` (35 routes), `tsc --noEmit`, and 59/59 Vitest tests across 17 test files passed.
+
+### 2026-12-10 — Security Audit Final Cleanup Sweep (`feat/security-phase3-final-sweep`)
+- Sanitized the remaining 6 HTTP `500` error handlers (`GET /api/dashboard/orders`, `POST /api/checkout/[slug]/orders`, `POST /api/checkout/[slug]/wallet-pay`, `POST /api/demo-wallet/pay`, `POST /api/demo/seed`, `GET /api/auth/session`) to log internally and return generic `500` responses (completing `LOW-2` across 100% of API routes).
+- Added a `Content-Security-Policy` header (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`) to `next.config.ts` alongside the existing 5 security headers (`MEDIUM-3` complete).
+- Tightened `client_max_body_size` in `deploy/nginx-cartly.incepture.dev.conf` from `110M` to `30M` to align with the 25 MB application upload cap (`LOW-1` complete).
+- Verified full quality gate: `prisma validate`, `next build` (35 routes), `tsc --noEmit`, and 59/59 Vitest tests across 17 test files passed. All 12/12 security audit findings are now remediated.
