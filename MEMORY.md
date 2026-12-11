@@ -366,3 +366,8 @@
   - Added `Merchant.passwordResetTokenHash` and `Merchant.passwordResetExpiresAt` to `prisma/schema.prisma`.
   - Added `sendPasswordResetEmail()` in `src/lib/email.ts` (Resend), `POST /api/auth/forgot-password` (32-byte CSPRNG token, SHA-256 hash, 30m TTL, generic 200), `POST /api/auth/reset-password` (updates password hash, clears token, increments `sessionVersion`, issues signed session cookie), `/reset-password` page, and inline **Forgot password?** mode in `WalletConnectModal`.
 - **Verification:** `prisma validate`, `prisma generate`, `npm run build`, `npm run typecheck`, and `npm test` (21 files, 72/72 tests) all passed.
+
+### 2026-12-11 — Metadata Pipes, Statement PDF Filenames & Final Week Hackathon Plan
+- **Metadata Separator (`cartly`):** Replaced `·` with `|` in `src/app/layout.tsx` (`title.template: "%s | Cartly"`).
+- **Statement PDF/CSV Filename Fix (`cartly`):** Added `buildStatementFilename()` & `formatHumanDuration()` in `src/lib/statements/csv.ts` producing `<storeName>-<humanReadableDuration>.pdf` (e.g., `Nusantara-Studio-Nov-11-to-Dec-11-2026.pdf`). Added `?raw=1` inline PDF endpoint with `Content-Disposition: inline; filename="..."` and updated `StatementsCard` `<iframe>` to use it so browser PDF viewer downloads never fall back to blob UUID filenames.
+- **Hackathon Lab Artifacts (`cartly-lab`):** Saved Final Week Updates email PDF and Quest 2 screenshot under `hackathon/` and created `TODO.md` covering SUSD integration, CUSD faucet, Quest 2 (15 subtasks), and Quest 3 (4 subtasks, due Dec 18, 23:59 UTC).
