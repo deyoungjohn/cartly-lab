@@ -16,9 +16,9 @@
 - [x] Added `SUSD` (and `CUSD`) as first-class supported checkout assets across Prisma, Fiber invoices/payouts, `/api/fiber/health`, dashboard revenue, CSV/PDF statements, product creation, and hosted checkout (with direct SUSD faucet link).
 
 ### 2. Build a Public CUSD Testnet Faucet (For Judges & Testers)
-- [ ] Create a dedicated `/faucet` page + `POST /api/faucet/cusd` endpoint so judges and testers can claim testnet **CUSD** (CartlyUSD) directly to their CKB/JoyID testnet address (or test Fiber payment flow) with rate-limiting and clear tx hash / explorer links.
-- [ ] Fund the faucet treasury wallet from our 10,000 minted Pudge testnet CUSD supply (and ensure sufficient CKB capacity for xUDT cell creation).
-- [ ] Link the CUSD Faucet prominently from `/demo`, `/docs`, and hosted checkout pages when `CUSD` is selected.
+- [x] Create a dedicated `/faucet` page + `POST /api/faucet/cusd` endpoint so judges and testers can claim testnet **CUSD** (CartlyUSD) directly to their CKB/JoyID testnet address with 12h rate-limiting, live treasury balance, copyable Fiber `udt_whitelist` YAML, and Pudge Explorer links.
+- [x] Wired xUDT owner-mode CUSD mint-and-transfer via `--setup-cusd-faucet` in `deploy/lightsail-fnn-setup.sh` (decrypts `${FNN_DIR}/buyer/ckb/key` via Fiber v0 scrypt + AES-256-GCM; run on Lightsail after deploy).
+- [x] Linked `/faucet` from the global `ExternalNav`, landing footer, `NewProductForm` (when `CUSD` is selected), and `HostedCheckout` (when `CUSD` is selected).
 
 ### 3. Optional / Stretch Fiber Dev Log Updates (9 Dec)
 - [ ] Evaluate **Fiber `v0.11.0-rc2`** + Hosted LSP documentation/SDKs (`Peersyst Fiber LSP SDK` / DevRel `Fiber LSP SDK (TypeScript)`) — note: no shared public LSP exists for the hackathon; our self-hosted dual Lightsail FNN setup already fulfills the self-hosted requirement. Document our architecture & v0.11 LSP roadmap clearly.

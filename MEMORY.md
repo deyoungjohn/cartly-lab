@@ -377,3 +377,17 @@
 - Added `src/lib/assets.ts`, extended `AssetType` enum (`CKB`, `SUSD`, `CUSD`, `RUSD`), wired `getConfiguredUdtScript()` for Fiber invoices & keysend payouts, upgraded `/api/fiber/health`, dashboard metrics, CSV/PDF statements, `NewProductForm`, and `HostedCheckout` (with direct `susd.truthixify.dev` faucet badge on SUSD checkouts).
 - Added `--setup-susd` to `deploy/lightsail-fnn-setup.sh` to whitelist SUSD on both FNN nodes and connect them to the public SUSD Hub.
 - Verified: `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (21 files, 74/74 tests).
+
+### 2026-12-12 — Public CUSD Testnet Faucet (`/faucet`, `/api/faucet/cusd`, `--setup-cusd-faucet`) (`feat/cusd-testnet-faucet`)
+- **Schema (`prisma/schema.prisma`):** Added `FaucetClaim` model (`asset`, `address`, `ipHash`, `amountDisplay`, `txHash`, `createdAt`) with indexes on `[address, createdAt]` and `[ipHash, createdAt]`.
+- **Backend (`src/lib/faucet/cusd.ts`, `src/app/api/faucet/cusd/route.ts`):**
+  - Supports `CUSD_FAUCET_PRIVKEY` or `CUSD_FAUCET_KEY_B64` + `FIBER_SECRET_KEY_PASSWORD` (decrypting Fiber's v0 `scrypt + AES-256-GCM` `ckb/key` directly).
+  - Mints and transfers **250 CUSD** (`25_000_000_000n` base units, 8 decimals) in xUDT owner mode via `@ckb-ccc/core`, covering recipient xUDT cell capacity and tx fee from the treasury wallet.
+  - Enforces PostgreSQL rate limits (1 claim per `ckt1...` address per 12h; max 5 claims per hashed IP per 12h) and returns `txHash` + Pudge Explorer URL.
+- **UI (`/faucet`, `ExternalNav`, `LandingPage`, `NewProductForm`, `HostedCheckout`):**
+  - Built branded `/faucet` page using `ExternalNav`, `FloatingLabelInput`, 1-click JoyID/CKB address auto-fill (`ccc.useSigner()`), live treasury/status readout, copyable Fiber `udt_whitelist` YAML, recent claims table, and companion links to SUSD Faucet, CKB Faucet, and `/demo`.
+  - Added **Faucet** link in `ExternalNav` (desktop + mobile), `CUSD Faucet` in landing footer, and contextual `/faucet` links in `NewProductForm` and `HostedCheckout` whenever `CUSD` is selected.
+- **Ops (`deploy/docker-compose.vps.yml`, `deploy/lightsail-fnn-setup.sh`):**
+  - Passed `CUSD_FAUCET_KEY_B64`, `CUSD_FAUCET_PRIVKEY`, `FIBER_SECRET_KEY_PASSWORD`, and `CKB_TESTNET_RPC_URL` through to `cartly-web`.
+  - Added `--setup-cusd-faucet` command to encode `${FNN_DIR}/buyer/ckb/key`, write credentials into `${APP_DIR}/.env`, recreate `cartly-web`, reattach `cartly-fnn-net`, and verify `/api/faucet/cusd`.
+- **Verification:** `bash -n deploy/lightsail-fnn-setup.sh`, `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (22 files, 78/78 tests including `faucet.test.ts`, `ui-invariants.test.ts`, and `stealth-guard.test.ts`) all passed.
