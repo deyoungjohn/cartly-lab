@@ -352,3 +352,17 @@
   - Added `shouldRestorePersistedSession()` so crash recovery ONLY restores active in-flight sessions (`awaiting_payment` before expiry, `sent`, `detected`, `unlocking`), while discarding completed (`paid`), `expired`, or `failed` sessions on mount.
   - Cleared `localStorage` as soon as a checkout settles (`reconciled === "paid"`) while keeping React state intact on the current tab for downloading the decrypted file or opening `/receipt/[orderId]`.
   - Verified full quality gate: `prisma validate`, `next build`, `tsc --noEmit`, and 71/71 Vitest tests across 21 test files passed.
+
+### 2026-12-10 — Server-Side Checkout Crash Recovery, BeUI Motion Tabs & Merchant Forgot Password
+- **Server-Side Checkout Crash Recovery (1s Heartbeat + Cross-Device Resume):**
+  - Added `Order.checkoutStage` (`@default("awaiting_payment")`) and `Order.checkoutHeartbeatAt` in `prisma/schema.prisma`.
+  - Added `POST /api/orders/[orderId]/heartbeat` (authenticated via `idempotencyKey` or buyer `downloadToken` hash) persisting active checkout stage every 1 second and locking `"completed"` upon settlement (`GET /api/orders/[orderId]/status` also transitions `checkoutStage` to `"completed"` / `"expired"` / `"failed"`).
+  - Added `POST /api/checkout/[slug]/recover` accepting buyer email to resume an active unexpired `PENDING` Fiber invoice onto a brand-new device (rotating buyer `downloadToken` for unpaid digital orders) or direct buyers to `/receipt/[orderId]` if already settled in the last 24h.
+  - Updated `HostedCheckout` with a 1-second heartbeat loop while active, immediate `"completed"` sync on settlement, and a collapsible **"Device crashed or switched devices? Recover active checkout"** panel.
+- **BeUI Motion Tabs Everywhere (`src/components/ui/motion-tabs.tsx`):**
+  - Implemented zero-dependency `MotionTabs` (`"pill" | "segment" | "underline"` variants, `ResizeObserver`-measured sliding high-contrast `bg-accent text-accent-ink` active pill, keyboard navigation, `prefers-reduced-motion`).
+  - Upgraded `WalletConnectModal` (`Email Account | JoyID / Wallet`), `PeriodTabs` (`overview`, `payments`, `payouts`), and `LandingPage` (`SHOWCASE_TABS`).
+- **Merchant Forgot Password Flow:**
+  - Added `Merchant.passwordResetTokenHash` and `Merchant.passwordResetExpiresAt` to `prisma/schema.prisma`.
+  - Added `sendPasswordResetEmail()` in `src/lib/email.ts` (Resend), `POST /api/auth/forgot-password` (32-byte CSPRNG token, SHA-256 hash, 30m TTL, generic 200), `POST /api/auth/reset-password` (updates password hash, clears token, increments `sessionVersion`, issues signed session cookie), `/reset-password` page, and inline **Forgot password?** mode in `WalletConnectModal`.
+- **Verification:** `prisma validate`, `prisma generate`, `npm run build`, `npm run typecheck`, and `npm test` (21 files, 72/72 tests) all passed.
