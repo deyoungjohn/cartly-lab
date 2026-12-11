@@ -371,3 +371,9 @@
 - **Metadata Separator (`cartly`):** Replaced `·` with `|` in `src/app/layout.tsx` (`title.template: "%s | Cartly"`).
 - **Statement PDF/CSV Filename Fix (`cartly`):** Added `buildStatementFilename()` & `formatHumanDuration()` in `src/lib/statements/csv.ts` producing `<storeName>-<humanReadableDuration>.pdf` (e.g., `Nusantara-Studio-Nov-11-to-Dec-11-2026.pdf`). Added `?raw=1` inline PDF endpoint with `Content-Disposition: inline; filename="..."` and updated `StatementsCard` `<iframe>` to use it so browser PDF viewer downloads never fall back to blob UUID filenames.
 - **Hackathon Lab Artifacts (`cartly-lab`):** Saved Final Week Updates email PDF and Quest 2 screenshot under `hackathon/` and created `TODO.md` covering SUSD integration, CUSD faucet, Quest 2 (15 subtasks), and Quest 3 (4 subtasks, due Dec 18, 23:59 UTC).
+
+### 2026-12-12 — Sapa USD (SUSD) & CartlyUSD (CUSD) Full Stack Integration
+- Pulled live SUSD metadata from `https://susd.truthixify.dev/api/token.json`: 8-decimal Pudge xUDT (`code_hash: 0x25c29dc317811a6f6f3985a7a9ebc4838bd388d19d0feeecf0bcd60f6c0975bb`, `hash_type: type`, `args: 0x6ff0537e5c2510e58ecf8c82766d42e8ff281c993a90189b85178ba6ee19cdc000000000`) and public Fiber Hub (`/ip4/143.198.77.158/tcp/8228/p2p/QmNb3v9r2ewLpb5LQM2eQz57gR2CZrKgy12SWg3XroEon1`).
+- Added `src/lib/assets.ts`, extended `AssetType` enum (`CKB`, `SUSD`, `CUSD`, `RUSD`), wired `getConfiguredUdtScript()` for Fiber invoices & keysend payouts, upgraded `/api/fiber/health`, dashboard metrics, CSV/PDF statements, `NewProductForm`, and `HostedCheckout` (with direct `susd.truthixify.dev` faucet badge on SUSD checkouts).
+- Added `--setup-susd` to `deploy/lightsail-fnn-setup.sh` to whitelist SUSD on both FNN nodes and connect them to the public SUSD Hub.
+- Verified: `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (21 files, 74/74 tests).

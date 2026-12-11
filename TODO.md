@@ -10,10 +10,10 @@
 ## Phase 1 — Product & Testnet Readiness (Immediate Engineering Priority)
 
 ### 1. Integrate SUSD (Sapa USD) — Community Pudge Testnet Stablecoin
-- [ ] Obtain **Sapa USD (SUSD)** xUDT type script (`code_hash`, `hash_type`, `args`, `cell_deps`) and faucet URL (provided by CKB community developer `truthixify`; 500 SUSD faucet + 500 SUSD inbound liquidity channel).
+- [x] Obtain **Sapa USD (SUSD)** xUDT type script (`0x25c29dc3...`, `args: 0x6ff0537e5c2510e58ecf8c82766d42e8ff281c993a90189b85178ba6ee19cdc000000000`, 8 decimals) and Fiber Hub (`/ip4/143.198.77.158/tcp/8228/p2p/QmNb3v9r2ewLpb5LQM2eQz57gR2CZrKgy12SWg3XroEon1`) from `https://susd.truthixify.dev/api/token.json`.
 - [ ] Claim 500 SUSD on our Pudge testnet node and open/accept the 500 SUSD Fiber channel for live end-to-end testing.
-- [ ] Whitelist `SUSD` in both Lightsail FNN nodes (`udt_whitelist` in `deploy/lightsail-fnn-setup.sh`) alongside `CUSD` and `RUSD`.
-- [ ] Add `SUSD` as a first-class supported checkout asset in Cartly (product creation, hosted checkout `/pay/[slug]`, dashboard revenue accounting, Fiber payouts, CSV/PDF statements, and demo store).
+- [x] Added `--setup-susd` to `deploy/lightsail-fnn-setup.sh` to whitelist `SUSD` on both Lightsail FNN nodes and connect to the public SUSD Fiber Hub (run on Lightsail after deploy).
+- [x] Added `SUSD` (and `CUSD`) as first-class supported checkout assets across Prisma, Fiber invoices/payouts, `/api/fiber/health`, dashboard revenue, CSV/PDF statements, product creation, and hosted checkout (with direct SUSD faucet link).
 
 ### 2. Build a Public CUSD Testnet Faucet (For Judges & Testers)
 - [ ] Create a dedicated `/faucet` page + `POST /api/faucet/cusd` endpoint so judges and testers can claim testnet **CUSD** (CartlyUSD) directly to their CKB/JoyID testnet address (or test Fiber payment flow) with rate-limiting and clear tx hash / explorer links.
