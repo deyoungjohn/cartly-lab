@@ -409,3 +409,18 @@
 - Also replaced the raw truncated tx hash in `/faucet` recent claims with a direct `View on Explorer` link.
 - Added a 4th locked CI invariant in `src/lib/__tests__/ui-invariants.test.ts` forbidding arrow glyphs and arrow icons in TSX UI files, and documented the rule across all `cartly-lab` docs (`AGENTS.md`, `DESIGN.md`, `ORCHESTRATOR.md`, `BUILD_PLAN.md`, `blueprint.md`).
 - Verified: `next build`, `tsc --noEmit`, and `vitest run` (23 files, 82/82 tests) all passed.
+
+### 2026-12-11 — Zero-Knowledge E2EE Cloud Key Vault & On-Chain Spore DOB Verifiable Receipts (`feat/e2ee-vault-and-spore-receipts`)
+- **#1 — Encrypted Merchant E2EE `#linkKey` Cloud Vault Backup:**
+  - Added `Merchant.encryptedKeyVault` (`String?`) and `Merchant.encryptedKeyVaultUpdatedAt` (`DateTime?`) in `prisma/schema.prisma`.
+  - Added `EncryptedKeyVaultEnvelope`, `encryptMerchantKeyVault()`, and `decryptMerchantKeyVault()` in `src/lib/crypto/browser.ts` using browser WebCrypto `PBKDF2-SHA256` (210,000 iterations) + `AES-256-GCM` so only opaque ciphertext leaves the browser.
+  - Added `GET`/`PUT /api/settings/e2ee-vault` (`src/app/api/settings/e2ee-vault/route.ts`) with Zod envelope validation, `requireAuthenticatedMerchant()` mutation guard, and demo redaction.
+  - Built `E2eeVaultCard` (`src/components/dashboard/e2ee-vault-card.tsx`, mounted in `SettingsView`) showing local vs. cloud vault key counts, `<FloatingLabelInput type="password" />` passphrase, **Encrypt & sync cloud vault**, **Restore from cloud vault**, **Download encrypted vault file** (`.cartly-vault.json`), and **Import vault file** (zero arrows).
+  - Added `src/lib/__tests__/e2ee-vault.test.ts` (3 tests: round-trip + plaintext blindness, wrong-passphrase rejection, minimum 8-char passphrase enforcement).
+- **#2 — On-Chain Spore DOB Verifiable Receipts (CKB Layer 1):**
+  - Added `Order.sporeId`, `Order.sporeTxHash`, `Order.sporeOwnerAddress`, and `Order.sporeMintedAt` in `prisma/schema.prisma`.
+  - Added `src/lib/spore/receipt.ts` (`buildSporeReceiptPayload()`, `isSporeMintConfigured()`, `mintReceiptSpore()`) minting permanent Spore V2 Digital Objects (`application/json`) on CKB Pudge Testnet via `@ckb-ccc/spore` + Cartly's funded Pudge testnet treasury key.
+  - Added idempotent `POST /api/orders/[orderId]/mint-spore` (`src/app/api/orders/[orderId]/mint-spore/route.ts`) validating `PAID` status and optional `ckt1...` recipient address (defaulting to treasury archive address).
+  - Built `MintSporeCard` (`src/components/receipt/mint-spore-card.tsx`, mounted in `src/app/receipt/[orderId]/page.tsx`) with optional `ckt1...` `<FloatingLabelInput />`, 1-click CCC wallet connect, **Mint On-Chain Spore DOB** button, and direct **View Spore DOB on Nervos Explorer** link (zero raw tx hashes, zero arrows).
+  - Added `src/lib/__tests__/spore-receipt.test.ts` (2 tests: canonical payload + length caps + optional commitment).
+- Verified full quality gate: `prisma validate`, `prisma generate`, `npm run clean && npm run build`, `npm run typecheck`, and 87/87 Vitest tests across 25 test files passed (including all 4 UI invariants and stealth guard).
