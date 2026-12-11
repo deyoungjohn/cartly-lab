@@ -105,3 +105,7 @@
   - Submit on CKBoost (and claim AI tooling allowance if applicable).
 - **Exit Gate:**
   - All CKBoost deliverables verified and submitted with buffer before 23:59 UTC.
+
+## Locked UI Rule: No Arrows in Buttons or Links
+- **Never** include arrow characters (`→`, `↗`, `←`, `↖`, `↘`, `↙`, `➜`, `➔`, `➤`, `⟶`, `->`) or arrow SVG icons (`arrowLeft`, `arrowRight`, top-right diagonal arrows) inside buttons, links, CTAs, emails, or PDF action labels anywhere on the site.
+- Enforced automatically by CI in `cartly/src/lib/__tests__/ui-invariants.test.ts`.

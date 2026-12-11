@@ -93,3 +93,7 @@ Cartly supports **both Light Mode and Dark Mode** with WCAG AA contrast across e
 - **Secondary Crypto/Rail Accent:** Replaced teal/green (`#0f766e` / `#2dd4bf`) with Cobalt Blue (`#2563eb` light / `#60a5fa` dark; soft background `#eff6ff` light / `rgb(96 165 250 / 0.14)` dark).
 - **Checkout Top Band:** Toned-down warm obsidian-amber gradient (`#231a10 → #181410` with subtle Amazon Orange radial glow) instead of a full-width bright solid orange wall.
 - **Demo Wallet Scoping:** The 1-click Demo Wallet payment button is strictly restricted to `/demo` (`nusantara-studio`) products and never appears on real merchant checkouts.
+
+## Locked UI Rule: No Arrows in Buttons or Links
+- **Never** include arrow characters (`→`, `↗`, `←`, `↖`, `↘`, `↙`, `➜`, `➔`, `➤`, `⟶`, `->`) or arrow SVG icons (`arrowLeft`, `arrowRight`, top-right diagonal arrows) inside buttons, links, CTAs, emails, or PDF action labels anywhere on the site.
+- Enforced automatically by CI in `cartly/src/lib/__tests__/ui-invariants.test.ts`.

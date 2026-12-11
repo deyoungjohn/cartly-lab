@@ -403,3 +403,9 @@
   - **Receipts (`/receipt/[orderId]` & Receipt PDF):** Replaced raw `Fiber Payment Hash` on the receipt page and Receipt PDF (`src/lib/receipt/pdf.ts`) with a direct clickable `View on Nervos Explorer ↗` link (including a real PDF `/Subtype /Link /URI` annotation).
   - **Statements (CSV & PDF):** Replaced `payment_hash` with `explorer_url` in CSV statements (`src/lib/statements/csv.ts`) and added a clickable `EXPLORER` column (`Explorer ->` with real PDF `/Subtype /Link /URI` annotations) in Statement PDFs (`src/lib/statements/pdf.ts`).
 - **Verification:** `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (23 files, 81/81 tests including new `explorer.test.ts`) all passed.
+
+### 2026-12-12 — Removed All Arrows From Buttons & Links + Locked CI Invariant (`fix/remove-button-arrows`)
+- Removed all Unicode arrows (`→`, `↗`, `←`), ASCII `->` arrows, and SVG arrow icons (`PrimaryPillCta` top-right arrow badge, `<Icon name="arrowLeft" />`, bento `↗` badges) from every button, link, email CTA, and PDF link across the entire Cartly app (`landing-page.tsx`, `external-nav.tsx`, `hosted-checkout.tsx`, `orders-table.tsx`, `payouts-view.tsx`, `wallet-gate-card.tsx`, `new-product-form.tsx`, `demo-store-view.tsx`, `cusd-faucet-view.tsx`, `date-range-picker.tsx`, `receipt/[orderId]/page.tsx`, `docs/page.tsx`, `reset-password/page.tsx`, `email.ts`, `receipt/pdf.ts`, `statements/pdf.ts`).
+- Also replaced the raw truncated tx hash in `/faucet` recent claims with a direct `View on Explorer` link.
+- Added a 4th locked CI invariant in `src/lib/__tests__/ui-invariants.test.ts` forbidding arrow glyphs and arrow icons in TSX UI files, and documented the rule across all `cartly-lab` docs (`AGENTS.md`, `DESIGN.md`, `ORCHESTRATOR.md`, `BUILD_PLAN.md`, `blueprint.md`).
+- Verified: `next build`, `tsc --noEmit`, and `vitest run` (23 files, 82/82 tests) all passed.

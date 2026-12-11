@@ -60,3 +60,7 @@ These rules are mandatory for every agent working on **Cartly** across `cartly-l
 2. **Never expose Fiber JSON-RPC to the browser:** All `fnn` calls run strictly server-side.
 3. **2-Line Embed (`embed.js`) is built LAST:** Core dashboard, hosted payment links, hosted checkout, and live demo store must work end-to-end before building `public/embed.js`.
 4. **Honest Working vs. Mocked Disclosure:** Core Fiber settlement, preimage decryption, webhooks, and receipts must run live on Fiber testnet. Document clearly that "Pay with Demo Wallet" uses Cartly's hosted testnet Demo Buyer FNN due to the absence of a shared public LSP.
+
+## Locked UI Rule: No Arrows in Buttons or Links
+- **Never** include arrow characters (`→`, `↗`, `←`, `↖`, `↘`, `↙`, `➜`, `➔`, `➤`, `⟶`, `->`) or arrow SVG icons (`arrowLeft`, `arrowRight`, top-right diagonal arrows) inside buttons, links, CTAs, emails, or PDF action labels anywhere on the site.
+- Enforced automatically by CI in `cartly/src/lib/__tests__/ui-invariants.test.ts`.

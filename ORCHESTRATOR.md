@@ -65,3 +65,7 @@
 - **Status:** Accepted (Extends ADR-002)
 - **Decision:** Encrypt every newly uploaded `DIGITAL` product file locally inside the merchant's browser (`AES-256-GCM`) with a random 32-byte `FEK`, split `FEK` into two 32-byte XOR shares (`FEK = serverShare XOR linkKey`), embed `linkKey` in the payment link's RFC 3986 URL fragment (`/pay/<slug>#k=<base64url>`, never sent to servers), and upload ONLY `encryptedBlob` + `serverShare` to Cartly. Cartly wraps `serverShare` per-order with the Fiber HTLC `payment_preimage`.
 - **Rationale:** Makes digital products mathematically unreadable to Cartly ("We never see it; we only hold it")—even with full server, database, and `CARTLY_MASTER_KEY` access—while preserving pay-to-decrypt gating (unpaid visitors with `#k=` cannot decrypt without settling the Fiber invoice to obtain `serverShare`) and backward compatibility (`Product.e2eeClientEncrypted = false`) for seeded demo products.
+
+## Locked UI Rule: No Arrows in Buttons or Links
+- **Never** include arrow characters (`→`, `↗`, `←`, `↖`, `↘`, `↙`, `➜`, `➔`, `➤`, `⟶`, `->`) or arrow SVG icons (`arrowLeft`, `arrowRight`, top-right diagonal arrows) inside buttons, links, CTAs, emails, or PDF action labels anywhere on the site.
+- Enforced automatically by CI in `cartly/src/lib/__tests__/ui-invariants.test.ts`.
