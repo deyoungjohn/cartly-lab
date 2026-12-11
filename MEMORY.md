@@ -391,3 +391,15 @@
   - Passed `CUSD_FAUCET_KEY_B64`, `CUSD_FAUCET_PRIVKEY`, `FIBER_SECRET_KEY_PASSWORD`, and `CKB_TESTNET_RPC_URL` through to `cartly-web`.
   - Added `--setup-cusd-faucet` command to encode `${FNN_DIR}/buyer/ckb/key`, write credentials into `${APP_DIR}/.env`, recreate `cartly-web`, reattach `cartly-fnn-net`, and verify `/api/faucet/cusd`.
 - **Verification:** `bash -n deploy/lightsail-fnn-setup.sh`, `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (22 files, 78/78 tests including `faucet.test.ts`, `ui-invariants.test.ts`, and `stealth-guard.test.ts`) all passed.
+
+### 2026-12-12 — Direct Nervos Explorer Links Everywhere (Zero Raw Tx Hashes) (`feat/explorer-links`)
+- **On-Chain Channel Funding Resolution (`src/lib/fiber/explorer.ts`, `prisma/schema.prisma`):**
+  - Added `Order.channelFundingTxHash` and `Payout.channelFundingTxHash` to persist the exact on-chain CKB Layer-1 Fiber channel funding transaction hash (`channel_outpoint` from `list_channels`, matched per asset `CKB` / `SUSD` / `CUSD` / `RUSD`) at settlement time so every link opens a real, verified Pudge/Mainnet Nervos Explorer transaction (never a 404 off-chain payment hash).
+  - Added 60-second cached `resolveChannelFundingTxMap()` for retroactive explorer resolution on historical orders/payouts.
+- **UI & Deliverables (No Raw Tx Hashes — Direct Explorer Links Only):**
+  - **Main Dashboard (`/app/overview`) & Sales (`/app/sales`, `/app/payments`):** Replaced raw truncated `paymentHash` under product titles in `OrdersTable` with a direct `Explorer ↗` column linking to Nervos Explorer.
+  - **Payouts (`/app/payouts`):** Replaced `Hash: 0x...` in `PayoutsView` with a direct `View on Explorer ↗` link.
+  - **Checkout (`/pay/[slug]`):** Captured `explorerUrl` from `/api/orders/[orderId]/status` and replaced the `Payment hash` row on the settled card with `On-chain proof -> View on Nervos Explorer ↗`.
+  - **Receipts (`/receipt/[orderId]` & Receipt PDF):** Replaced raw `Fiber Payment Hash` on the receipt page and Receipt PDF (`src/lib/receipt/pdf.ts`) with a direct clickable `View on Nervos Explorer ↗` link (including a real PDF `/Subtype /Link /URI` annotation).
+  - **Statements (CSV & PDF):** Replaced `payment_hash` with `explorer_url` in CSV statements (`src/lib/statements/csv.ts`) and added a clickable `EXPLORER` column (`Explorer ->` with real PDF `/Subtype /Link /URI` annotations) in Statement PDFs (`src/lib/statements/pdf.ts`).
+- **Verification:** `prisma validate`, `next build`, `tsc --noEmit`, and `vitest run` (23 files, 81/81 tests including new `explorer.test.ts`) all passed.
