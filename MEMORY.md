@@ -440,3 +440,8 @@
 - **Fixed OKX trap (`Switch wallet`):** Added a connected-wallet status bar with a **Switch wallet** button (calls `disconnectCcc()` then `openCccModal()`) in both the **Link Your Payout Wallet** view and the **JoyID / Wallet** sign-in tab so previously connected CCC wallets never bypass the chooser.
 - **Portal-docked CCC Wallet Category Tabs (`src/components/providers/ccc-provider.tsx`):** Rendered `CKB & Fiber` | `EVM & Other` tabs via `createPortal(..., document.body)` at `z-[2147483647]` and dynamically measured `ccc-connector`'s `.main` bounding box inside Shadow DOM so the tab pill docks cleanly 12px above the Connect Wallet card.
 - **Verification:** `next build`, `tsc --noEmit`, and 90/90 Vitest tests across 26 files passed.
+
+### 2026-12-12 — Baked CCC Sheet Tabs & EIP-6963 EVM Wallet Chooser (`fix/baked-ccc-tabs-and-eip6963-picker`)
+- **Baked tabs directly into the CCC Connect Wallet sheet (`src/components/providers/ccc-provider.tsx`):** Replaced the floating dark overlay pill with an injected light-themed segmented tab bar (`CKB & Fiber` | `EVM & Other`) rendered directly inside `<ccc-dialog>`'s open Shadow DOM between the `"Connect Wallet"` header and `.body` wallet list, syncing automatically via `MutationObserver` and hiding on sub-views (`canBack`).
+- **EIP-6963 Multi-Wallet EVM Chooser (`src/lib/wallet/eip6963.ts`, `src/components/dashboard/wallet-connect-modal.tsx`):** Added `useEip6963Providers()` so clicking **Connect MetaMask / EVM Wallet** lists every installed browser wallet (MetaMask, Rabby, OKX, Phantom, Backpack, etc.) with its icon and name instead of letting OKX hijack `window.ethereum`.
+- **Verification:** `next build`, `tsc --noEmit`, and 90/90 Vitest tests across 26 files passed.
