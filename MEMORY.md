@@ -516,3 +516,11 @@
 - **Portaled Vault Wallet Picker Modal (`src/components/dashboard/e2ee-vault-card.tsx`):** Wrapped the `"Choose wallet to derive vault key"` modal in `createPortal(..., document.body)` with `z-[100]` and `max-h-[85vh]` flex scrolling so it escapes `FolderTabs`'s CSS `transform` + `overflow-hidden` ancestor that previously trapped `position: fixed` and clipped the modal inside the Settings tab card.
 - **Merchant-Only Email Delivery Log (`src/app/api/settings/route.ts`):** Filtered `template: { not: "buyer_receipt" }` out of `GET /api/settings` so the merchant Settings Email log only displays merchant-facing emails (`merchant_sale`, `welcome`, etc.).
 - **Verification:** `tsc --noEmit`, `next build` (45 routes), and 97/97 Vitest tests across 28 files passed.
+
+### 2026-12-13 — Paid-Only Completed Sales Count & E2EE Cloud Vault Overwrite Protection (`fix/completed-sales-count-and-vault-overwrite-guard`)
+- **Paid-Only Product Sales Count (`src/app/api/products/route.ts`):** Filtered `_count.orders` to `{ where: { status: "PAID" } }` so `Completed sales:` in `/app/products` no longer counts `PENDING`, `EXPIRED`, or `FAILED` checkout attempts.
+- **Prevented Empty-Browser Cloud Vault Overwrite + Non-Destructive Merge (`src/app/api/settings/e2ee-vault/route.ts`, `src/components/dashboard/e2ee-vault-card.tsx`):**
+  - **Root cause:** Clicking `Encrypt & sync with wallet` from a new browser (`0` local keys) overwrote an existing non-empty cloud vault (`3 keys backed up`) with `0 keys backed up`, causing subsequent restores to pull `0` keys.
+  - **Server guard:** `PUT /api/settings/e2ee-vault` now rejects overwriting a non-empty cloud vault (`existingKeyCount > 0`) with an empty payload (`keyCount === 0`) with HTTP `409 Conflict`.
+  - **Client UX & merge:** When `localKeyCount === 0` and the cloud vault has keys, **Restore with wallet** is promoted to the primary CTA and **Encrypt & sync** is disabled until restored. When syncing with existing cloud keys, `executeVaultAction("sync")` now decrypts and merges `{ ...cloudKeys, ...localKeys }` before re-encrypting so syncing from any browser never drops keys created on another device.
+- **Verification:** `tsc --noEmit`, `next build` (45 routes), and 97/97 Vitest tests across 28 files passed.
