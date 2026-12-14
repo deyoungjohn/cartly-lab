@@ -524,3 +524,8 @@
   - **Server guard:** `PUT /api/settings/e2ee-vault` now rejects overwriting a non-empty cloud vault (`existingKeyCount > 0`) with an empty payload (`keyCount === 0`) with HTTP `409 Conflict`.
   - **Client UX & merge:** When `localKeyCount === 0` and the cloud vault has keys, **Restore with wallet** is promoted to the primary CTA and **Encrypt & sync** is disabled until restored. When syncing with existing cloud keys, `executeVaultAction("sync")` now decrypts and merges `{ ...cloudKeys, ...localKeys }` before re-encrypting so syncing from any browser never drops keys created on another device.
 - **Verification:** `tsc --noEmit`, `next build` (45 routes), and 97/97 Vitest tests across 28 files passed.
+
+### 2026-12-13 — Single-Column Pre-Payment Checkout & Full Name Validation (`fix/checkout-prepay-single-col-fullname-fix`)
+- **Two-Column Layout Scoped to QR/Payment Stage Only (`src/components/checkout/hosted-checkout.tsx`):** Restricted `isTwoColDesktop` (`lg:max-w-[1040px]` + equal-height two-column grid) strictly to `isPaymentStage` (when the Fiber QR code / payment controls appear) and restored the pre-payment buyer details step (`stage === "shipping"`) to the compact single-column `max-w-[600px]` layout.
+- **Full Name Enforcement (`src/components/checkout/hosted-checkout.tsx`, `src/app/api/checkout/[slug]/orders/route.ts`):** Enforced first + last name validation (at least 2 space-separated words, each ≥ 2 characters) both client-side and in the server-side Zod schemas so single-word names are rejected.
+- **Verification:** `tsc --noEmit`, `next build` (45 routes), and 97/97 Vitest tests across 28 files passed.
