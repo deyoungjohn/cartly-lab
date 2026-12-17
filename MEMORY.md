@@ -572,3 +572,19 @@
   - Added a **100,000 CUSD permanent global faucet supply cap** (400 claims max × 250 CUSD; bumped from 10,000) and a **2,500 CUSD / 24h global daily ceiling** (10 claims/day) alongside the existing 5-claim / 12h per-IP burst limit.
   - Updated `/faucet` UI to display remaining global supply (`Remaining: X / 10,000 CUSD`), permanent per-wallet cap, and auto-disable claiming once daily or lifetime caps are reached.
 - **Competitor Audit (`hackathon/fiber-hackathon-competitors-2026.md`):** Audited Build on CKB Telegram submissions and live-tested **KagiDrop** (private devnet atomic file drop) and **FiberTill** (static GitHub Pages simulated demo) in the cloud browser.
+### Review 2 Complete Sweep (`cartly@fix/review-2-complete-sweep`, 2026-12-17)
+- Archived live merchant evaluation in `hackathon/cartly-review-2.md`.
+- **Fixed all 12 findings + leftover physical/shipping copy:**
+  1. Added `Product.e2eeKeyCommitment` (SHA-256 of `#fragment` key), verified client-side before checkout (blocks fake/tampered `#` keys), auto-backfills existing products when local keys are present, and added `hashchange` listener on `/pay/[slug]`.
+  2. Separated `CKB`, `SUSD`, `CUSD`, `RUSD` in Overview `Revenue` and Payouts `Sent from Fiber node` charts with per-asset selector pills (no mixed-asset summing).
+  3. Included all order statuses (`PAID`, `PENDING`, `EXPIRED`, `FAILED`) + `Date (UTC)` and `Buyer` columns + status filter tabs on `/app/sales`.
+  4. Replaced hardcoded light colors on the `/pay/[slug]` header card with theme tokens for dark mode.
+  5. Added `<ReceiptBackLink />` using `sessionStorage` to preserve `#<key>` on `/receipt/[orderId]` (falls back to `/` when absent).
+  6. Guarded `@ckb-ccc/connector` `<ccc-connector>` SSR upgrade in `ccc-provider.tsx` to eliminate `Cannot read properties of undefined (reading 'addressPrefix')` across all routes.
+  7. Added explicit `@media (min-width: 1024px)` desktop/mobile nav rules in `globals.css` + `sidebar.tsx`.
+  8. Spaced `Daily rhythm` heatmap month labels (`>= 3` columns apart) and removed forced `min-w-[460px]` scrollbar.
+  9. Calibrated `Sales health` badge thresholds (`>= 60%` healthy, `30–59%` moderate, `< 30%` low).
+  10. Added programmatic `aria-label` attributes to `FloatingLabelInput` and Settings switches.
+  11. Added explanatory tooltips on Nervos Explorer channel funding tx links in `OrdersTable` and `/receipt/[orderId]`.
+  12. Added 1-click **"Unlock E2EE vault"** banner on `/app/products` deep-linking to `/app/settings?tab=e2ee-key-vault`.
+- Verified: `npx prisma generate`, `npm run typecheck`, `npm test` (29 files / 99 tests passed), and full production `next build`.
