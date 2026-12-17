@@ -565,3 +565,10 @@
   - Replaced the `Pending shipments` dashboard KPI with `Active products` and replaced the physical demo item with a second E2EE digital product (`Fiber Commerce Playbook`, `5.00 CUSD`) so `/demo` showcases both `CKB` and `CUSD` instant zero-knowledge unlocks.
   - Updated landing page, `/docs`, `/app/settings`, webhooks, Spore receipt payloads, and all unit tests (`tsc --noEmit`, `next build`, and 96/96 Vitest tests across 28 files passed).
 - **Market Research (`hackathon/market-research-digital-commerce.md`):** Benchmarked 2026 creator economy sizing ($387.83B, 23.63% CAGR), Web2 fees/disruptions (Gumroad 12.9%+$0.80, Lemon Squeezy closed to new sellers Nov 16 2026, Stripe $30 total dispute fee & 51-country cap), and crypto checkout gaps (Coinbase Commerce self-custody retired Mar 31 2026, BTCPay ~$110/mo DevOps with no E2EE).
+
+### 2026-12-17 — Permanent CUSD Faucet Hard Caps & Live Competitor Audit (`feat/faucet-hard-caps` / `docs/faucet-caps-and-competitors`)
+- **Permanent Faucet Caps (`src/lib/faucet/cusd.ts`, `src/app/api/faucet/cusd/route.ts`, `src/components/faucet/cusd-faucet-view.tsx`):**
+  - Replaced the 12-hour per-wallet cooldown with a **permanent, immutable 250 CUSD lifetime hard cap per wallet address** (1 claim ever per normalized `ckt1...` address, serialized via an in-process mutex to prevent concurrent race claims).
+  - Added a **10,000 CUSD permanent global faucet supply cap** (40 claims max × 250 CUSD) and a **2,500 CUSD / 24h global daily ceiling** (10 claims/day) alongside the existing 5-claim / 12h per-IP burst limit.
+  - Updated `/faucet` UI to display remaining global supply (`Remaining: X / 10,000 CUSD`), permanent per-wallet cap, and auto-disable claiming once daily or lifetime caps are reached.
+- **Competitor Audit (`hackathon/fiber-hackathon-competitors-2026.md`):** Audited Build on CKB Telegram submissions and live-tested **KagiDrop** (private devnet atomic file drop) and **FiberTill** (static GitHub Pages simulated demo) in the cloud browser.
