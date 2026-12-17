@@ -588,3 +588,7 @@
   11. Added explanatory tooltips on Nervos Explorer channel funding tx links in `OrdersTable` and `/receipt/[orderId]`.
   12. Added 1-click **"Unlock E2EE vault"** banner on `/app/products` deep-linking to `/app/settings?tab=e2ee-key-vault`.
 - Verified: `npx prisma generate`, `npm run typecheck`, `npm test` (29 files / 99 tests passed), and full production `next build`.
+### Review 2 Final Polish (`cartly@fix/review-2-final-polish`, 2026-12-17)
+- Closed out the final 2 items from the follow-up verification pass (14/14 resolved):
+  1. Added `#fragment` key entropy check (`>= 6` unique decoded bytes) + non-empty hash detection in `src/lib/crypto/browser.ts` and `checkingE2eeKey` gate in `hosted-checkout.tsx` so bogus/malformed fragments like `#AAAAAAAAAAAAAAAAAAAAAA` are rejected immediately with **Invalid Zero-Knowledge Key** even on legacy products, AND added automatic `backfillProductKeyCommitments()` right after E2EE vault unlock/restore in `e2ee-vault-card.tsx`.
+  2. Hid alternate month labels on narrow screens (`idx % 2 === 1 ? "hidden sm:inline" : ""`) in `DailyRhythm` (`overview-view.tsx`) so mobile (`390×844`) shows 6 cleanly spaced months with zero overlap while desktop (`>= 640px`) keeps all 12 months.
