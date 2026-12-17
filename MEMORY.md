@@ -569,6 +569,6 @@
 ### 2026-12-17 — Permanent CUSD Faucet Hard Caps & Live Competitor Audit (`feat/faucet-hard-caps` / `docs/faucet-caps-and-competitors`)
 - **Permanent Faucet Caps (`src/lib/faucet/cusd.ts`, `src/app/api/faucet/cusd/route.ts`, `src/components/faucet/cusd-faucet-view.tsx`):**
   - Replaced the 12-hour per-wallet cooldown with a **permanent, immutable 250 CUSD lifetime hard cap per wallet address** (1 claim ever per normalized `ckt1...` address, serialized via an in-process mutex to prevent concurrent race claims).
-  - Added a **10,000 CUSD permanent global faucet supply cap** (40 claims max × 250 CUSD) and a **2,500 CUSD / 24h global daily ceiling** (10 claims/day) alongside the existing 5-claim / 12h per-IP burst limit.
+  - Added a **100,000 CUSD permanent global faucet supply cap** (400 claims max × 250 CUSD; bumped from 10,000) and a **2,500 CUSD / 24h global daily ceiling** (10 claims/day) alongside the existing 5-claim / 12h per-IP burst limit.
   - Updated `/faucet` UI to display remaining global supply (`Remaining: X / 10,000 CUSD`), permanent per-wallet cap, and auto-disable claiming once daily or lifetime caps are reached.
 - **Competitor Audit (`hackathon/fiber-hackathon-competitors-2026.md`):** Audited Build on CKB Telegram submissions and live-tested **KagiDrop** (private devnet atomic file drop) and **FiberTill** (static GitHub Pages simulated demo) in the cloud browser.
