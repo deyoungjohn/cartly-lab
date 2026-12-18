@@ -29,7 +29,7 @@ Back in the merchant dashboard, the sale shows up immediately. <breath> Revenue 
 
 ### [2:25 – 2:45] Clip 2: Audience, Go-to-Market & Closing CTA (Motion Graphics)
 
-Cartly is built for independent creators, designers, and indie developers who already sell guides, templates, and media over WhatsApp, X, and Discord — without forcing buyers to wrestle with wallet setup. <breath> Instant Fiber settlement, zero-knowledge delivery, and one link that just works. <exhale> Try it live today at **cartly.incepture.dev**.
+Cartly is built for digital creators, designers, and indie developers outgrowing platforms like Gumroad, Selar, Lemon Squeezy, and Payhip — and sharing links directly across WhatsApp, X, and Discord — without losing ten percent to fees or forcing buyers through clunky wallet setup. <breath> Instant Fiber settlement, zero-knowledge delivery, and one payment link you actually own. <exhale> Try it live today at **cartly.incepture.dev**.
 
 ---
 
@@ -56,10 +56,10 @@ Cartly is built for independent creators, designers, and indie developers who al
 
 ### Clip 2 — Audience, GTM & Closing CTA (`2:25 – 2:45`, `600 frames @ 30fps`)
 
-- **0.0s – 7.5s (Beat 1 — Who It's For):** Staggered audience & channel pill matrix:
-  - Creators: `Indie Designers` | `Developers` | `Digital Writers` | `Educators`
-  - Channels: `WhatsApp` | `X` | `Discord` | `Telegram`
-  - Highlight line: *"Drop one link where your buyers already are."*
+- **0.0s – 7.5s (Beat 1 — Who It's For):** Staggered migration & distribution pill matrix:
+  - Upgrading from: `Gumroad` | `Selar` | `Lemon Squeezy` | `Payhip`
+  - Sharing directly on: `WhatsApp` | `X` | `Discord` | `Telegram`
+  - Highlight line: *"Replace 10% platform fees with one link you own."*
 - **7.5s – 14.5s (Beat 2 — Three Pillars Recap):** Three compact flat proof cards stagger in with spring physics:
   1. `AES-256-GCM` — *Zero-knowledge browser delivery*
   2. `CKB | SUSD | CUSD` — *Instant Fiber settlement*
