@@ -19,3 +19,7 @@
    - `npm run typecheck` passed (0 errors).
    - `npm test` passed (32/32 files, 157/157 tests, including `ui-invariants.test.ts` and `stealth-guard.test.ts`).
    - Production `next build` passed (0 errors, `/docs` statically prerendered).
+
+## Final Submission README
+- Lifted scheduled pre-launch `stealth-guard.test.ts` (scheduled removal 2026-12-17).
+- Published final `README.md` structured around the 5 official Submission Guidelines pillars and Quest 3 subtasks.
