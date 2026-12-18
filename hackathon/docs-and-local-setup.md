@@ -23,3 +23,8 @@
 ## Final Submission README
 - Lifted scheduled pre-launch `stealth-guard.test.ts` (scheduled removal 2026-12-17).
 - Published final `README.md` structured around the 5 official Submission Guidelines pillars and Quest 3 subtasks.
+
+## Demo Store & Checkout Final Polish
+- Added `fiber-commerce-playbook` to `DEMO_LINK_KEYS` in `products-view.tsx` so both demo products hydrate `#fragment` keys in fresh browsers.
+- Embedded `MintSporeCard` directly on the post-payment settled screen of `HostedCheckout` (`/pay/[slug]`).
+- Added behind-the-scenes Demo Wallet explanation directly beneath the Demo Wallet CTA.
