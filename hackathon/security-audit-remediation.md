@@ -33,3 +33,34 @@
 | **L-5** | Low | Patched | Added `permissions: contents: read` and pinned `actions/checkout` and `actions/setup-node` to immutable commit SHAs in `.github/workflows/ci.yml`. |
 | **L-6** | Low | Patched | Fixed `PUT /api/settings/e2ee-vault` auth error handling (`401`/`403`) and kept empty-vault wipe protection intact. |
 | **L-7** | Low | Patched | Added `lockHash` on `FaucetClaim` and deduplicated CUSD faucet claims by both address and CKB lock script hash (`resolvePudgeLockHash`). |
+
+---
+
+# Cartly Security Audit Round 2 Remediation Log (2026-12-18)
+
+- **Audit Baseline:** `cartly@8b42486` (`cartly_security_audit_report_round2.md`, 18 findings: 0 Critical, 4 High, 7 Medium, 7 Low)
+- **Remediation Branch:** `fix/security-audit-round2`
+- **Verification:** `npm run db:validate`, `npm run db:generate`, `npm run typecheck`, `npm test` (31 files / 147 tests passing, including 24 new regression tests in `src/lib/__tests__/security-audit-round2.test.ts`), and production `next build` (0 errors, 0 `undici` warnings).
+
+## Round 2 Summary by Finding
+
+| ID | Severity | Status | Patch Summary |
+|---|---|---|---|
+| **R2-H1** | High | Patched | Replaced optional `undici` dispatcher with native `node:https` fail-closed `ssrfSafeFetch()` + `createSsrfSafeLookup()` in `src/lib/webhooks.ts`, wired across webhooks, `test-webhook`, and `FiberRpcClient` (`enforcePublicHttps`). Eliminated webpack `undici` warning. |
+| **R2-H2** | High | Patched | Serialized `POST /api/payouts` and `POST /api/payouts/[id]/execute` per merchant with `pg_advisory_xact_lock` inside `db.$transaction`; kept `Inflight`/post-dispatch timeout payouts in `PROCESSING` (only `Success` -> `COMPLETED`, `Failed`/pre-dispatch -> `FAILED`); isolated `l1-transfer.ts` strictly to `MERCHANT_L1_*` keys (removed `CUSD_FAUCET_*` fallback) with `L1PreBroadcastError`. |
+| **R2-H3** | High | Patched | Hardened `POST /api/demo-wallet/pay` with per-IP `checkRateLimit`, `CARTLY_ALLOW_TESTNET_RELAY === "true"` + testnet/devnet check, `MAX_RELAY_MINOR_UNITS` (1,000-unit) cap, order-scoped idempotency, and non-production simulated settlement guard. |
+| **R2-H4** | High | Deferred (lockfile sync) | Transitive `ws`/`zod`/`postcss` vulnerabilities originate inside `@ckb-ccc/connector-react` and dev tooling (`vitest`/`tsx`). Added advisory `npm audit --omit=dev --audit-level=high || true` in CI; run `npm audit fix` locally in lockstep with `package-lock.json` when upgrading dependencies. |
+| **R2-M1** | Medium | Patched | Added `checkRateLimit` to `PATCH /api/settings` email changes (and skipped re-sending when `candidate === merchant.pendingEmail`), `POST /api/settings/test-webhook`, `POST /api/payouts`, `POST /api/payouts/[id]/execute`, `POST /api/demo/seed`, and `GET /api/fiber/health`. |
+| **R2-M2** | Medium | Patched | Added oldest-entry eviction cap (`MAX_RATE_LIMIT_BUCKETS = 10,000`) and gated `cf-connecting-ip` behind `TRUST_CF_CONNECTING_IP === "true"` in `src/lib/rate-limit.ts`; keyed per-account login throttling by `(clientIp, email)` with a higher global email ceiling in `src/app/api/auth/login/route.ts`. |
+| **R2-M3** | Medium | Patched | Removed `?token=` query-parameter extraction from `extractDownloadTokenFromRequest()` (`download-token.ts`) and stripped `downloadToken` before `localStorage.setItem` in `hosted-checkout.tsx` (relying on the `HttpOnly` cookie for reloads). |
+| **R2-M4** | Medium | Patched | Added `Origin: ${window.location.origin}` to CCC and EVM wallet challenges in `wallet-connect-modal.tsx`, and enforced line-anchored `expectedOrigin` verification in `wallet-challenge.ts` and `POST /api/auth/wallet`. |
+| **R2-M5** | Medium | Patched | Made token consumption atomic via `db.merchant.updateMany` (`claimed.count === 1`) in `reset-password` and `verify-email`, and incremented `sessionVersion` when `verify-email` commits a `pendingEmail` change. |
+| **R2-M6** | Medium | Patched | Scoped `idempotencyKey` lookup to `product.id` (`409` on mismatch) in `checkout/[slug]/orders`, scoped `paymentAttemptKey` lookup to `orderId` (`409` on mismatch) in `wallet-pay` and `demo-wallet/pay`, and replaced `Math.random()` fallback in `makeClientKey` with `crypto.getRandomValues`. |
+| **R2-M7** | Medium | Patched | Required `${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}` in `deploy/docker-compose.vps.yml`, switched `deploy/nginx-cartly.incepture.dev.conf` to `proxy_set_header Host $server_name;` (resolving the remaining Semgrep finding), and switched `deploy/lightsail-fnn-setup.sh` to `--env-file "${FNN_DIR}/.fnn.env"`. |
+| **R2-L1** | Low | Patched | Added NIP-19 `npub1...` Bech32 decoding (`decodeNpubToHex`) in `wallet-challenge.ts` for `NostrEvent` identity verification. |
+| **R2-L2** | Low | Patched | Blocked wallet binding (`403`) on unverified email/password accounts in `POST /api/auth/wallet`. |
+| **R2-L3** | Low | Patched | Equalized `verifyPasswordAsync` timing for non-`scrypt:` (wallet-only/demo) hashes by running `runDummyPasswordCheck(password)`. |
+| **R2-L4** | Low | Patched | Gated `/api/fiber/health` node details strictly behind constant-time `x-cartly-health-secret` (`CARTLY_HEALTH_SECRET`) and sanitized probe error messages. |
+| **R2-L5** | Low | Patched | Guarded `initialSpore` in `src/app/receipt/[orderId]/page.tsx` with `order.sporeTxHash !== "PENDING" && order.sporeId`. |
+| **R2-L6** | Low | Patched | Restricted `CARTLY_ALLOW_SIMULATED_SETTLEMENT` in `orders/[orderId]/status` and `demo-wallet/pay` to `NODE_ENV !== "production"` and non-mainnet (`FIBER_CURRENCY !== "Fibb"`). |
+| **R2-L7** | Low | Patched | Upgraded `FaucetClaim` `@@index([asset, lockHash])` to `@@unique([asset, lockHash])` in `prisma/schema.prisma` and added an advisory `npm audit` step to `.github/workflows/ci.yml`. |
