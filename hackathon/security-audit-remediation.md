@@ -64,3 +64,27 @@
 | **R2-L5** | Low | Patched | Guarded `initialSpore` in `src/app/receipt/[orderId]/page.tsx` with `order.sporeTxHash !== "PENDING" && order.sporeId`. |
 | **R2-L6** | Low | Patched | Restricted `CARTLY_ALLOW_SIMULATED_SETTLEMENT` in `orders/[orderId]/status` and `demo-wallet/pay` to `NODE_ENV !== "production"` and non-mainnet (`FIBER_CURRENCY !== "Fibb"`). |
 | **R2-L7** | Low | Patched | Upgraded `FaucetClaim` `@@index([asset, lockHash])` to `@@unique([asset, lockHash])` in `prisma/schema.prisma` and added an advisory `npm audit` step to `.github/workflows/ci.yml`. |
+
+---
+
+# Cartly Security Audit Round 3 Remediation Log (2026-12-18)
+
+- **Audit Baseline:** `cartly@e52e5f7` (`cartly_security_audit_report_round3.md`, 11 findings: 0 Critical, 1 High [deps only], 3 Medium, 7 Low; 0 Semgrep findings)
+- **Remediation Branch:** `fix/security-audit-round3`
+- **Verification:** `npm run typecheck`, `npm test` (32 files / 156 tests passing, including 9 new regression tests in `src/lib/__tests__/security-audit-round3.test.ts`), and production `next build` (0 errors, 0 warnings). Zero Prisma schema changes.
+
+## Round 3 Summary by Finding
+
+| ID | Severity | Status | Patch Summary |
+|---|---|---|---|
+| **R3-H1** | High | Deferred (lockfile/upstream) | Transitive `ws`/`zod`/`postcss` + dev `vitest`/`tsx` advisories; apply targeted `ws` override locally in lockstep with `package-lock.json` and track `@ckb-ccc/connector-react` upstream. |
+| **R3-M1** | Medium | Patched | Added total wall-clock timer (`wallTimer`) and `agent: false` to `ssrfSafeFetch()` in `src/lib/webhooks.ts` to prevent Slowloris trickle attacks and shared keep-alive socket exhaustion. |
+| **R3-M2** | Medium | Patched | Partitioned `src/lib/rate-limit.ts` by namespace (`MAX_BUCKETS_PER_NAMESPACE = 2,000`, `MAX_RATE_LIMIT_BUCKETS = 10,000`) and throttled `pruneExpired` to 30s intervals so single-namespace floods cannot evict unrelated IP/payout buckets or cause O(N) scans. |
+| **R3-M3** | Medium | Patched | Added `deleteEncryptedBlob()` and `deleteProductImage()` in `src/lib/storage.ts`, wired per-merchant rate limits + `MAX_PRODUCTS_PER_MERCHANT = 100` quota + rollback orphan cleanup in `POST /api/products`, and added rate limit + removed/orphan image deletion in `PATCH /api/products/[id]`. |
+| **R3-L1** | Low | Patched | Rejected missing `lockHash` (`400`) and mapped Prisma `P2002` to `429` in `POST /api/faucet/cusd`. |
+| **R3-L2** | Low | Patched | Wrapped `ccc.Address.fromString` and `ccc.Script.fromKnownScript` in `L1PreBroadcastError` in `src/lib/payouts/l1-transfer.ts` so pre-broadcast RPC errors cleanly mark payouts `FAILED` instead of stranding in `PROCESSING`. |
+| **R3-L3** | Low | Patched (script) | Replaced `docker exec -e` secrets in `deploy/lightsail-fnn-setup.sh` with a temporary `chmod 600` `--env-file` removed immediately after execution. (Dockerfile standalone migration deferred post-deadline.) |
+| **R3-L4** | Low | Deferred (post-deadline) | Nonce-based CSP middleware deferred to avoid breaking Next.js/CCC inline hydration right before hackathon deadline. |
+| **R3-L5** | Low | Deferred (post-deadline) | Interactive E2EE vault re-signing flow deferred post-deadline; empty-vault wipe protection and auth checks remain active. |
+| **R3-L6** | Low | Patched | Tightened `Address:` verification in `verifyEvmWalletSignature` and `verifyCccWalletSignature` (auth flows) to case-insensitive exact-line matching (`hasExactLineCaseInsensitive`). |
+| **R3-L7** | Low | Patched | Added `AbortSignal.timeout(10_000)` to Resend `fetch` in `src/lib/email.ts`, added per-IP rate limit + 30s treasury TTL cache to `GET /api/faucet/cusd`, mapped `P2002` to `409` in `POST /api/auth/verify-email`, and added a general per-merchant rate limit to `PATCH /api/settings`. |
